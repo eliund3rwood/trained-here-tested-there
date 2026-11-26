@@ -1,0 +1,8 @@
+# Third architecture for the controlled comparison: ImageNet DenseNet-121,
+# same recipe and optimiser settings as the CNN arm.
+name: "densenet121-{augment.level}"
+defaults:
+  model: {name: densenet121}
+grid:
+  augment.level: [geom_hed]
+seeds: [0, 1, 2]

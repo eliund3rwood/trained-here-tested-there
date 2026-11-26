@@ -1,0 +1,8 @@
+# CNN arm: ImageNet ResNet-50 fine-tuned with the final recipe.
+# optim.lr and optim.weight_decay are filled in from the E1 grid (Table T2).
+name: "resnet50-{augment.level}"
+defaults:
+  model: {name: resnet50}
+grid:
+  augment.level: [geom_hed]
+seeds: [0, 1, 2, 3, 4]

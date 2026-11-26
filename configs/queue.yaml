@@ -1,0 +1,12 @@
+# Experiments in the order they run. `seeds` schedules a subset of a family's seeds,
+# so the headline models get three seeds early and their extra seeds last.
+experiments:
+  - {family: hp_resnet50, tier: P0}
+  - {family: hp_vit, tier: P0}
+  - {family: resnet50, tier: P0, seeds: [0, 1, 2]}
+  - {family: vit, tier: P0, seeds: [0, 1, 2]}
+  - {family: aug_ladder, tier: P0}
+  - {family: densenet, tier: P0}
+  - {family: baseline, tier: P0}
+  - {family: resnet50, tier: P0, seeds: [3, 4]}
+  - {family: vit, tier: P0, seeds: [3, 4]}

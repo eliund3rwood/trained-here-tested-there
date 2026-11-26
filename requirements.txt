@@ -1,0 +1,22 @@
+# Install PyTorch first, from the index that matches your hardware (see SETUP.md):
+#   GPU (CUDA 13.2):  pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu132
+#   CPU only:         pip install torch==2.15.0 torchvision==0.29.2
+# Then:               pip install -r requirements.txt  &&  pip install -e .
+torch==2.15.0
+torchvision==0.29.2
+timm==1.0.31
+numpy==2.5.4
+pandas==3.1.1
+scipy==1.18.1
+scikit-learn==1.9.1
+scikit-image==0.26.0
+pillow==13.0.0
+matplotlib==3.11.2
+PyYAML==6.0.4
+tqdm==4.70.1
+safetensors==0.8.0
+huggingface_hub==2.5.0
+gradio==6.32.0
+pytest==9.2.0
+jupyter==1.1.1
+nbconvert==7.17.2

@@ -1,0 +1,37 @@
+# Shared recipe for pretrained fine-tunes. Experiment files override these keys.
+model:
+  name: resnet50
+  pretrained: true
+  image_size: 224
+  drop_rate: 0.1          # dropout before the classifier head
+  drop_path_rate: 0.0     # stochastic depth (ViTs only)
+  freeze_backbone: false
+
+data:
+  train_subset: null      # null = all 302,436 training patches
+  subset_seed: 0
+
+augment:
+  level: geom_hed         # none | geom | geom_color | geom_hed
+  hed_scale: 0.4          # stain concentration scaled by U(0.6, 1.4)
+  hed_shift: 0.015        # stain concentration shifted by U(-0.015, 0.015) on tissue
+
+optim:
+  name: adamw             # adamw | sgd
+  lr: 1.0e-4
+  weight_decay: 0.05
+  momentum: 0.9           # sgd only
+  schedule: warmup_cosine # warmup_cosine | none
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  accumulate: 1
+
+train:
+  epochs: 2
+  batch_size: 128
+  eval_batch_size: 512
+  amp: true
+  early_stop_patience: 2  # epochs without improvement on the validation hospital
+  log_every: 50
+
+seed: 0

@@ -1,0 +1,11 @@
+# E1: learning rate x weight decay grid for the ViT arm.
+# One epoch on a fixed 100K slide-stratified subset; selection on the validation hospital.
+name: "hp-vit_small_dino-lr{optim.lr}-wd{optim.weight_decay}"
+defaults:
+  model: {name: vit_small_dino, drop_path_rate: 0.1}
+  data: {train_subset: 100000, subset_seed: 0}
+  train: {epochs: 1}
+grid:
+  optim.lr: [1.0e-5, 3.0e-5, 1.0e-4, 3.0e-4]
+  optim.weight_decay: [0.01, 0.1]
+seeds: [0]

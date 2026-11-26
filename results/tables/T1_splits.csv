@@ -1,0 +1,5 @@
+split,patches,share_%,published,matches,slides,hospitals,tumor_frac
+train,302436,66.3,302436,True,30,"0,3,4",0.5006
+id_val,33560,7.4,33560,True,30,"0,3,4",0.4949
+val,34904,7.7,34904,True,10,1,0.5
+test,85054,18.7,85054,True,10,2,0.5

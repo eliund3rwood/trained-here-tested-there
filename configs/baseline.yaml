@@ -1,0 +1,18 @@
+# E4: the published WILDS ERM baseline (Koh et al., ICML 2021): DenseNet-121
+# trained from scratch at 96 px with SGD, no augmentation, best epoch chosen on
+# the validation hospital. The paper states 5 epochs; the WILDS repository
+# config states 10. This file follows the paper.
+# Known differences from the original: mixed precision is on, and dropout is off.
+name: "baseline-densenet121-scratch"
+defaults:
+  model: {name: densenet121, pretrained: false, image_size: 96, drop_rate: 0.0}
+  augment: {level: none}
+  optim:
+    name: sgd
+    lr: 1.0e-3
+    weight_decay: 1.0e-2
+    momentum: 0.9
+    schedule: none
+    grad_clip: null
+  train: {epochs: 5, batch_size: 32, early_stop_patience: 5}
+seeds: [0, 1, 2]

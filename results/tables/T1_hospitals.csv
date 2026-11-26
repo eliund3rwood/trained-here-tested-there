@@ -1,0 +1,6 @@
+hospital,patches,slides,patients,tumor_frac,split
+0,59436,10,7,0.5,id_val/train
+1,34904,10,8,0.5,val
+2,85054,10,9,0.5,test
+3,129838,10,10,0.5,id_val/train
+4,146722,10,9,0.5,id_val/train

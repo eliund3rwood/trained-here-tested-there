@@ -1,0 +1,8 @@
+# E2: augmentation ladder on ResNet-50. The fourth level (geom_hed) is the
+# CNN arm itself (configs/resnet50.yaml, seeds 0-2), so it is not repeated here.
+name: "resnet50-{augment.level}"
+defaults:
+  model: {name: resnet50}
+grid:
+  augment.level: [none, geom, geom_color]
+seeds: [0, 1, 2]

@@ -1,0 +1,29 @@
+# Environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.ipynb_checkpoints/
+.cache/
+
+# Data and model weights are downloaded, never committed
+data/raw/
+data/processed/
+checkpoints/
+cache/
+models/weights/
+
+# Local logs and scratch
+logs/
+*.log
+
+# Submission materials that must not be public
+submission/
+videos/raw/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
