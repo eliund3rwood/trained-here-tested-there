@@ -14,6 +14,9 @@ checkpoints/
 cache/
 models/weights/
 
+# Throwaway runs created (and removed) by scripts/benchmark.py
+results/runs/_bench-*/
+
 # Local logs and scratch
 logs/
 *.log
