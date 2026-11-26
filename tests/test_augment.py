@@ -53,6 +53,14 @@ def test_every_level_keeps_shape_and_range(level):
     assert out.min() >= 0.0 and out.max() <= 1.0
 
 
+@pytest.mark.parametrize("level", LEVELS)
+def test_every_level_returns_the_standard_memory_layout(level):
+    # einsum-based colour operations can return channels-last views, which made
+    # convolution training about seven times slower on the development GPU.
+    out = GpuAugment(AugmentConfig(level=level), seed=0, device="cpu")(_batch(n=4))
+    assert out.is_contiguous()
+
+
 def test_level_none_is_the_identity():
     x = _batch(n=8)
     assert torch.equal(GpuAugment(AugmentConfig(level="none"), device="cpu")(x), x)

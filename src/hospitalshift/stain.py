@@ -40,14 +40,15 @@ def rgb_to_hed(rgb: torch.Tensor) -> torch.Tensor:
     """Unmix RGB images [B, 3, H, W] in [0, 1] into stain channels [B, 3, H, W]."""
     matrix = HED_FROM_RGB.to(rgb.device, torch.float32)
     density = torch.log(rgb.float().clamp_min(_EPS)) / _LOG_EPS
-    return torch.einsum("bchw,cs->bshw", density, matrix)
+    return torch.einsum("bchw,cs->bshw", density, matrix).contiguous()
 
 
 def hed_to_rgb(hed: torch.Tensor) -> torch.Tensor:
     """Recombine stain channels [B, 3, H, W] into RGB images in [0, 1]."""
     matrix = RGB_FROM_HED.to(hed.device, torch.float32)
     density = torch.einsum("bshw,sc->bchw", hed.float(), matrix)
-    return torch.exp(density * _LOG_EPS).clamp(0.0, 1.0)
+    # einsum may return a permuted view; hand back an ordinary NCHW tensor.
+    return torch.exp(density * _LOG_EPS).clamp(0.0, 1.0).contiguous()
 
 
 def tissue_weight(rgb: torch.Tensor, zero_below: float = 0.004, full_at: float = 0.03) -> torch.Tensor:

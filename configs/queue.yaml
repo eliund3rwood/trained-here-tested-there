@@ -10,3 +10,6 @@ experiments:
   - {family: baseline, tier: P0}
   - {family: resnet50, tier: P0, seeds: [3, 4]}
   - {family: vit, tier: P0, seeds: [3, 4]}
+  - {family: ablation_finetune, tier: P1}
+  - {family: ablation_probe, tier: P1}
+  - {family: baseline_hed, tier: P1}

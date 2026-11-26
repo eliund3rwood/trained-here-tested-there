@@ -1,0 +1,12 @@
+# E6 (P1), other half of the 2x2 ablation on ViT-S/16: the backbone is frozen and
+# only the linear classifier is trained (linear probing). A linear head on fixed
+# features needs a larger learning rate and no weight decay or stochastic depth;
+# 1e-3 is the conventional choice and was not tuned.
+name: "abl-{model.name}-probe"
+defaults:
+  model: {freeze_backbone: true, drop_path_rate: 0.0, drop_rate: 0.0}
+  augment: {level: geom}
+  optim: {lr: 1.0e-3, weight_decay: 0.0}
+grid:
+  model.name: [vit_small_deit, vit_small_dino]
+seeds: [0, 1, 2]

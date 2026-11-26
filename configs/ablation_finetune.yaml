@@ -1,0 +1,14 @@
+# E6 (P1), half of the 2x2 ablation on ViT-S/16: the whole network is fine-tuned.
+# Factor A: adaptation (full fine-tune here, frozen backbone in ablation_probe.yaml).
+# Factor B: pretrained checkpoint (supervised DeiT or self-supervised DINO; same
+#           architecture, both pretrained on ImageNet-1k).
+# Stain augmentation is deliberately off, so the table shows what pretraining and
+# adaptation contribute without it. Optimiser settings are those chosen for the
+# ViT arm in the E1 grid.
+name: "abl-{model.name}-finetune"
+defaults:
+  model: {drop_path_rate: 0.1}
+  augment: {level: geom}
+grid:
+  model.name: [vit_small_deit, vit_small_dino]
+seeds: [0, 1, 2]

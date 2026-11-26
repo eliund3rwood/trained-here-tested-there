@@ -63,9 +63,12 @@ class PatchClassifier(nn.Module):
         if x.shape[-1] != self.image_size:
             x = F.interpolate(x, size=self.image_size, mode="bilinear", align_corners=False)
         x = (x - self.mean) / self.std
-        if self.spec.family == "cnn":
-            x = x.contiguous(memory_format=torch.channels_last)
-        return x
+        # Force the standard NCHW memory layout. On the development machine
+        # (PyTorch 2.15 + cu132, RTX 5070, Windows) convolution training on
+        # channels-last tensors was about seven times slower, and some upstream
+        # operations (for example einsum in the stain jitter) return tensors in
+        # that layout without being asked to. See docs/dev_log.md.
+        return x.contiguous(memory_format=torch.contiguous_format)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.backbone(self.preprocess(x))
@@ -98,10 +101,7 @@ def build_model(
     mean = cfg.get("mean", IMAGENET_MEAN)
     std = cfg.get("std", IMAGENET_STD)
 
-    model = PatchClassifier(backbone, spec, image_size, mean, std)
-    if spec.family == "cnn":
-        model = model.to(memory_format=torch.channels_last)
-    return model
+    return PatchClassifier(backbone, spec, image_size, mean, std)
 
 
 def freeze_backbone(model: PatchClassifier) -> None:

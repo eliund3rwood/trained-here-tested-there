@@ -1,0 +1,27 @@
+{
+  "device": "NVIDIA GeForce RTX 5070",
+  "label_shuffle": {
+    "passed": true,
+    "shuffled_id_val_accuracy": 0.5017282479141836,
+    "shuffled_val_accuracy": 0.38293605317442125,
+    "true_label_id_val_accuracy": 0.9474076281287247,
+    "true_label_val_accuracy": 0.8608468943387577
+  },
+  "overfit_single_batch": {
+    "final_loss": 0.0012,
+    "first_loss": 0.6859,
+    "passed": true
+  },
+  "throughput": {
+    "resnet50@224-bs128": {
+      "arm": "resnet50",
+      "benchmark_wall_seconds": 148.1,
+      "epochs_in_full_run": 2,
+      "eval_seconds_per_pass": 37.7,
+      "peak_vram_gb": 5.63,
+      "projected_full_run_minutes": 20.9,
+      "train_images_per_s": 538.5
+    }
+  },
+  "torch": "2.15.0+cu132"
+}

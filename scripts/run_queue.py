@@ -75,8 +75,8 @@ def estimate_seconds(run: Run, rates: dict[str, dict]) -> float | None:
         return None
     patches = run.config["data"].get("train_subset") or PUBLISHED_COUNTS["train"]
     epochs = run.config["train"]["epochs"]
-    # One extra validation pass writes the final predictions; 20 s covers model and data setup.
-    return epochs * (patches / rate["images_per_s"] + rate["eval_s"]) + rate["eval_s"] + 20
+    # Each epoch ends with one validation pass; 20 s covers model and data setup.
+    return epochs * (patches / rate["images_per_s"] + rate["eval_s"]) + 20
 
 
 def describe(pending: list[Run]) -> float:

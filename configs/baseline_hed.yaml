@@ -1,0 +1,17 @@
+# E7 (P1): the published baseline configuration (configs/baseline.yaml) with one
+# change, the stain augmentation. Same architecture, same optimiser, same budget.
+# It tests whether augmentation alone, without pretraining or a different model,
+# improves on the published baseline.
+name: "baseline-densenet121-scratch-hed"
+defaults:
+  model: {name: densenet121, pretrained: false, image_size: 96, drop_rate: 0.0}
+  augment: {level: geom_hed}
+  optim:
+    name: sgd
+    lr: 1.0e-3
+    weight_decay: 1.0e-2
+    momentum: 0.9
+    schedule: none
+    grad_clip: null
+  train: {epochs: 5, batch_size: 32, early_stop_patience: 5}
+seeds: [0, 1, 2]

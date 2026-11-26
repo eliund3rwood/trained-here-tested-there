@@ -79,10 +79,13 @@ def overfit_single_batch(cache: DataCache, steps: int = 80) -> dict:
 def main() -> int:
     cache = DataCache()
     report: dict = {"device": torch.cuda.get_device_name(0), "torch": torch.__version__}
+    report_path = PROJECT_ROOT / "results" / "benchmark.json"
+    report_path.parent.mkdir(parents=True, exist_ok=True)
 
     print("Check 1: overfit a single batch")
     report["overfit_single_batch"] = overfit_single_batch(cache)
     print("  ", report["overfit_single_batch"])
+    write_json(report_path, report)
 
     small = {"data.train_subset": 30000, "train.epochs": 1, "augment.level": "geom", "optim.lr": 1e-4}
     print("Check 2: shuffled labels should give ~50% validation accuracy")
@@ -100,6 +103,7 @@ def main() -> int:
         and real["metrics"]["id_val"]["accuracy"] >= 0.85
     )
     print("  ", report["label_shuffle"])
+    write_json(report_path, report)
 
     print("Throughput per arm")
     report["throughput"] = {}
@@ -109,9 +113,8 @@ def main() -> int:
         summary = scratch_run(PREFIX + arm, config, cache)
         full = resolve_config(config_path, overrides)
         epochs = full["train"]["epochs"]
-        # eval_seconds covers one pass; the final-prediction pass costs the same again.
-        per_pass = summary["eval_seconds"]
-        projected = epochs * (PUBLISHED_COUNTS["train"] / summary["train_images_per_s"] + per_pass) + per_pass + 20
+        per_pass = summary["eval_seconds"]  # one validation pass over both validation splits
+        projected = epochs * (PUBLISHED_COUNTS["train"] / summary["train_images_per_s"] + per_pass) + 20
         report["throughput"][cost_key(full)] = {
             "arm": arm,
             "train_images_per_s": summary["train_images_per_s"],
@@ -122,11 +125,12 @@ def main() -> int:
             "projected_full_run_minutes": round(projected / 60, 1),
         }
         print(f"  {cost_key(full):<32}", report["throughput"][cost_key(full)])
+        write_json(report_path, report)
 
     report["all_checks_passed"] = bool(
         report["overfit_single_batch"]["passed"] and report["label_shuffle"]["passed"]
     )
-    write_json(PROJECT_ROOT / "results" / "benchmark.json", report)
+    write_json(report_path, report)
     print("\nall checks passed:", report["all_checks_passed"])
     return 0 if report["all_checks_passed"] else 1
 

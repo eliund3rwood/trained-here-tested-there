@@ -95,7 +95,7 @@ def color_jitter(x: torch.Tensor, cfg: AugmentConfig, generator=None) -> torch.T
     rotate[:, 2, 1], rotate[:, 2, 2] = sin, cos
     transform = from_yiq @ rotate @ to_yiq
     x = torch.einsum("bij,bjhw->bihw", transform, x)
-    return x.clamp(0.0, 1.0)
+    return x.clamp(0.0, 1.0).contiguous()
 
 
 def hed_jitter(x: torch.Tensor, cfg: AugmentConfig, generator=None) -> torch.Tensor:

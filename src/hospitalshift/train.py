@@ -218,6 +218,7 @@ def train_run(config: dict, run_id: str, cache: DataCache | None = None, verbose
 
     # ---- epochs ---------------------------------------------------------------
     stopped_early = False
+    best_logits: dict[str, np.ndarray] | None = None
     for epoch in range(state["epoch"] + 1, epochs + 1):
         model.train()
         if m_cfg.get("freeze_backbone"):
@@ -269,11 +270,11 @@ def train_run(config: dict, run_id: str, cache: DataCache | None = None, verbose
         images_seen += steps_per_epoch * batch_size
 
         # ---- validation, once per epoch ---------------------------------------
-        epoch_metrics = {}
+        epoch_metrics, epoch_logits = {}, {}
         eval_start = time.time()
         for name, split in evals.items():
-            logits = predict(model, split, int(t_cfg["eval_batch_size"]), device, amp)
-            epoch_metrics[name] = classification_metrics(logits, split.labels)
+            epoch_logits[name] = predict(model, split, int(t_cfg["eval_batch_size"]), device, amp)
+            epoch_metrics[name] = classification_metrics(epoch_logits[name], split.labels)
             log({"type": "eval", "epoch": epoch, "split": name, **epoch_metrics[name]})
         eval_seconds += time.time() - eval_start
 
@@ -284,6 +285,7 @@ def train_run(config: dict, run_id: str, cache: DataCache | None = None, verbose
         if score > state["best"]:
             state.update(best=score, best_epoch=epoch, bad_epochs=0)
             torch.save(model.state_dict(), best_path)
+            best_logits = epoch_logits  # predictions of the selected checkpoint
         else:
             state["bad_epochs"] += 1
         state["epoch"] = epoch
@@ -304,13 +306,17 @@ def train_run(config: dict, run_id: str, cache: DataCache | None = None, verbose
             stopped_early = True
             break
 
-    # ---- final predictions from the selected checkpoint ------------------------
-    model.load_state_dict(torch.load(best_path, map_location=device, weights_only=True))
+    # ---- predictions of the selected checkpoint ---------------------------------
+    if best_logits is None:
+        # A resumed run did not see the best epoch in this process, so recompute.
+        model.load_state_dict(torch.load(best_path, map_location=device, weights_only=True))
+        best_logits = {
+            name: predict(model, split, int(t_cfg["eval_batch_size"]), device, amp) for name, split in evals.items()
+        }
     final_metrics = {}
     for name, split in evals.items():
-        logits = predict(model, split, int(t_cfg["eval_batch_size"]), device, amp)
-        save_predictions(out_dir, split, logits)
-        final_metrics[name] = classification_metrics(logits, split.labels)
+        save_predictions(out_dir, split, best_logits[name])
+        final_metrics[name] = classification_metrics(best_logits[name], split.labels)
 
     summary = {
         "run_id": run_id,
