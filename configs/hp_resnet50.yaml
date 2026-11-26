@@ -5,7 +5,9 @@ defaults:
   model: {name: resnet50}
   data: {train_subset: 100000, subset_seed: 0}
   train: {epochs: 1}
+# The first four learning rates were run first. Accuracy was still rising at
+# 3e-4, the edge of that grid, so 1e-3 and 3e-3 were added to bracket the optimum.
 grid:
-  optim.lr: [1.0e-5, 3.0e-5, 1.0e-4, 3.0e-4]
+  optim.lr: [1.0e-5, 3.0e-5, 1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3]
   optim.weight_decay: [0.01, 0.1]
 seeds: [0]

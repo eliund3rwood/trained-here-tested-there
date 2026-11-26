@@ -1,8 +1,10 @@
 # ViT arm: DINO ViT-S/16 fine-tuned with the final recipe.
-# optim.lr and optim.weight_decay are filled in from the E1 grid (Table T2).
+# Learning rate and weight decay were chosen in the E1 grid (configs/hp_vit.yaml,
+# results/tables/T2_hyperparameters_vit_small_dino.csv) by validation-hospital accuracy.
 name: "vit_small_dino-{augment.level}"
 defaults:
   model: {name: vit_small_dino, drop_path_rate: 0.1}
+  optim: {lr: 3.0e-5, weight_decay: 0.01}
 grid:
   augment.level: [geom_hed]
 seeds: [0, 1, 2, 3, 4]

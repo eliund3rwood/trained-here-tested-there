@@ -3,6 +3,7 @@
 name: "densenet121-{augment.level}"
 defaults:
   model: {name: densenet121}
+  optim: {lr: 3.0e-4, weight_decay: 0.1}  # the CNN-arm settings; not tuned separately for DenseNet
 grid:
   augment.level: [geom_hed]
 seeds: [0, 1, 2]

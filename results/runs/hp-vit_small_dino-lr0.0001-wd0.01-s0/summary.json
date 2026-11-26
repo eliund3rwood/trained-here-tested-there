@@ -1,0 +1,95 @@
+{
+  "best_epoch": 1,
+  "config": {
+    "augment": {
+      "hed_scale": 0.4,
+      "hed_shift": 0.015,
+      "level": "geom_hed"
+    },
+    "data": {
+      "subset_seed": 0,
+      "train_subset": 100000
+    },
+    "model": {
+      "drop_path_rate": 0.1,
+      "drop_rate": 0.1,
+      "freeze_backbone": false,
+      "image_size": 224,
+      "name": "vit_small_dino",
+      "pretrained": true
+    },
+    "optim": {
+      "accumulate": 1,
+      "grad_clip": 1.0,
+      "lr": 0.0001,
+      "momentum": 0.9,
+      "name": "adamw",
+      "schedule": "warmup_cosine",
+      "warmup_fraction": 0.05,
+      "weight_decay": 0.01
+    },
+    "seed": 0,
+    "train": {
+      "amp": true,
+      "batch_size": 128,
+      "early_stop_patience": 2,
+      "epochs": 1,
+      "eval_batch_size": 512,
+      "log_every": 50
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5070",
+  "epochs_run": 1,
+  "eval_seconds": 19.5,
+  "git_commit": "218a226f12e1c25a908101ea9628fec497d2135d",
+  "history": [
+    {
+      "epoch": 1,
+      "id_val_accuracy": 0.9858760429082241,
+      "id_val_auroc": 0.9985877080622517,
+      "id_val_ece": 0.003008796270298476,
+      "id_val_nll": 0.04221169231056497,
+      "id_val_sensitivity": 0.9815751445086706,
+      "id_val_specificity": 0.9900896649362907,
+      "seconds": 92.1,
+      "val_accuracy": 0.9511517304606922,
+      "val_auroc": 0.984178049229322,
+      "val_ece": 0.021038207869666488,
+      "val_nll": 0.1594059127910404,
+      "val_sensitivity": 0.9315264726105891,
+      "val_specificity": 0.9707769883107953
+    }
+  ],
+  "metrics": {
+    "id_val": {
+      "accuracy": 0.9858760429082241,
+      "auroc": 0.9985877080622517,
+      "ece": 0.003008796270298476,
+      "n": 33560,
+      "nll": 0.04221169231056497,
+      "sensitivity": 0.9815751445086706,
+      "specificity": 0.9900896649362907
+    },
+    "val": {
+      "accuracy": 0.9511517304606922,
+      "auroc": 0.984178049229322,
+      "ece": 0.021038207869666488,
+      "n": 34904,
+      "nll": 0.1594059127910404,
+      "sensitivity": 0.9315264726105891,
+      "specificity": 0.9707769883107953
+    }
+  },
+  "model_timm_name": "vit_small_patch16_224.dino",
+  "parameters": 21666434,
+  "peak_vram_gb": 4.42,
+  "run_id": "hp-vit_small_dino-lr0.0001-wd0.01-s0",
+  "selection": "val_accuracy",
+  "stopped_early": false,
+  "train_images_per_epoch": 99968,
+  "train_images_per_s": 1086.0,
+  "train_patches": 100000,
+  "train_seconds": 92.1,
+  "trainable_parameters": 21666434,
+  "wall_seconds": 111.9
+}

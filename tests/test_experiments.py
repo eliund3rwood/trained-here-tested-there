@@ -24,8 +24,8 @@ def test_queue_run_ids_are_unique_and_ordered_by_tier():
 
 def test_grid_expands_to_every_combination_and_seed():
     runs = expand_family("hp_resnet50")
-    assert len(runs) == 4 * 2 * 1
-    assert {run.config["optim"]["lr"] for run in runs} == {1e-5, 3e-5, 1e-4, 3e-4}
+    assert len(runs) == 6 * 2 * 1
+    assert {run.config["optim"]["lr"] for run in runs} == {1e-5, 3e-5, 1e-4, 3e-4, 1e-3, 3e-3}
     assert all(run.config["data"]["train_subset"] == 100_000 for run in runs)
 
 

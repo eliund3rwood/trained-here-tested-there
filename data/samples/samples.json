@@ -1,0 +1,386 @@
+[
+  {
+    "file": "hospital0_normal_0.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "normal",
+    "slide": 0,
+    "dataset_row": 228761
+  },
+  {
+    "file": "hospital0_normal_1.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "normal",
+    "slide": 8,
+    "dataset_row": 233293
+  },
+  {
+    "file": "hospital0_normal_2.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "normal",
+    "slide": 8,
+    "dataset_row": 238837
+  },
+  {
+    "file": "hospital0_normal_3.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "normal",
+    "slide": 6,
+    "dataset_row": 241863
+  },
+  {
+    "file": "hospital0_normal_4.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "normal",
+    "slide": 2,
+    "dataset_row": 246992
+  },
+  {
+    "file": "hospital0_normal_5.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "normal",
+    "slide": 0,
+    "dataset_row": 253288
+  },
+  {
+    "file": "hospital0_tumor_0.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "tumor",
+    "slide": 3,
+    "dataset_row": 5270
+  },
+  {
+    "file": "hospital0_tumor_1.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "tumor",
+    "slide": 8,
+    "dataset_row": 20931
+  },
+  {
+    "file": "hospital0_tumor_2.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "tumor",
+    "slide": 8,
+    "dataset_row": 21431
+  },
+  {
+    "file": "hospital0_tumor_3.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "tumor",
+    "slide": 8,
+    "dataset_row": 23488
+  },
+  {
+    "file": "hospital0_tumor_4.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "tumor",
+    "slide": 8,
+    "dataset_row": 25511
+  },
+  {
+    "file": "hospital0_tumor_5.png",
+    "hospital": 0,
+    "role": "training",
+    "label": "tumor",
+    "slide": 8,
+    "dataset_row": 26896
+  },
+  {
+    "file": "hospital3_normal_0.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "normal",
+    "slide": 37,
+    "dataset_row": 336012
+  },
+  {
+    "file": "hospital3_normal_1.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "normal",
+    "slide": 32,
+    "dataset_row": 356895
+  },
+  {
+    "file": "hospital3_normal_2.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "normal",
+    "slide": 33,
+    "dataset_row": 358952
+  },
+  {
+    "file": "hospital3_normal_3.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "normal",
+    "slide": 39,
+    "dataset_row": 364928
+  },
+  {
+    "file": "hospital3_normal_4.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "normal",
+    "slide": 39,
+    "dataset_row": 366540
+  },
+  {
+    "file": "hospital3_normal_5.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "normal",
+    "slide": 33,
+    "dataset_row": 377386
+  },
+  {
+    "file": "hospital3_tumor_0.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "tumor",
+    "slide": 38,
+    "dataset_row": 99183
+  },
+  {
+    "file": "hospital3_tumor_1.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "tumor",
+    "slide": 38,
+    "dataset_row": 99904
+  },
+  {
+    "file": "hospital3_tumor_2.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "tumor",
+    "slide": 38,
+    "dataset_row": 107737
+  },
+  {
+    "file": "hospital3_tumor_3.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "tumor",
+    "slide": 38,
+    "dataset_row": 111691
+  },
+  {
+    "file": "hospital3_tumor_4.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "tumor",
+    "slide": 38,
+    "dataset_row": 118803
+  },
+  {
+    "file": "hospital3_tumor_5.png",
+    "hospital": 3,
+    "role": "training",
+    "label": "tumor",
+    "slide": 38,
+    "dataset_row": 119566
+  },
+  {
+    "file": "hospital4_normal_0.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "normal",
+    "slide": 49,
+    "dataset_row": 383534
+  },
+  {
+    "file": "hospital4_normal_1.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "normal",
+    "slide": 47,
+    "dataset_row": 402456
+  },
+  {
+    "file": "hospital4_normal_2.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "normal",
+    "slide": 49,
+    "dataset_row": 415436
+  },
+  {
+    "file": "hospital4_normal_3.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "normal",
+    "slide": 41,
+    "dataset_row": 416765
+  },
+  {
+    "file": "hospital4_normal_4.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "normal",
+    "slide": 49,
+    "dataset_row": 431241
+  },
+  {
+    "file": "hospital4_normal_5.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "normal",
+    "slide": 48,
+    "dataset_row": 443502
+  },
+  {
+    "file": "hospital4_tumor_0.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "tumor",
+    "slide": 48,
+    "dataset_row": 176623
+  },
+  {
+    "file": "hospital4_tumor_1.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "tumor",
+    "slide": 48,
+    "dataset_row": 178571
+  },
+  {
+    "file": "hospital4_tumor_2.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "tumor",
+    "slide": 48,
+    "dataset_row": 186549
+  },
+  {
+    "file": "hospital4_tumor_3.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "tumor",
+    "slide": 48,
+    "dataset_row": 198252
+  },
+  {
+    "file": "hospital4_tumor_4.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "tumor",
+    "slide": 48,
+    "dataset_row": 203273
+  },
+  {
+    "file": "hospital4_tumor_5.png",
+    "hospital": 4,
+    "role": "training",
+    "label": "tumor",
+    "slide": 49,
+    "dataset_row": 225389
+  },
+  {
+    "file": "hospital1_normal_0.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "normal",
+    "slide": 19,
+    "dataset_row": 261301
+  },
+  {
+    "file": "hospital1_normal_1.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "normal",
+    "slide": 18,
+    "dataset_row": 263717
+  },
+  {
+    "file": "hospital1_normal_2.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "normal",
+    "slide": 17,
+    "dataset_row": 265777
+  },
+  {
+    "file": "hospital1_normal_3.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "normal",
+    "slide": 16,
+    "dataset_row": 266919
+  },
+  {
+    "file": "hospital1_normal_4.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "normal",
+    "slide": 16,
+    "dataset_row": 268280
+  },
+  {
+    "file": "hospital1_normal_5.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "normal",
+    "slide": 15,
+    "dataset_row": 274218
+  },
+  {
+    "file": "hospital1_tumor_0.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "tumor",
+    "slide": 10,
+    "dataset_row": 29790
+  },
+  {
+    "file": "hospital1_tumor_1.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "tumor",
+    "slide": 13,
+    "dataset_row": 35290
+  },
+  {
+    "file": "hospital1_tumor_2.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "tumor",
+    "slide": 13,
+    "dataset_row": 36843
+  },
+  {
+    "file": "hospital1_tumor_3.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "tumor",
+    "slide": 13,
+    "dataset_row": 36906
+  },
+  {
+    "file": "hospital1_tumor_4.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "tumor",
+    "slide": 13,
+    "dataset_row": 41863
+  },
+  {
+    "file": "hospital1_tumor_5.png",
+    "hospital": 1,
+    "role": "unseen, validation",
+    "label": "tumor",
+    "slide": 16,
+    "dataset_row": 45428
+  }
+]

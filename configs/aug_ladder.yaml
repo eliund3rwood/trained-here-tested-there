@@ -3,6 +3,7 @@
 name: "resnet50-{augment.level}"
 defaults:
   model: {name: resnet50}
+  optim: {lr: 3.0e-4, weight_decay: 0.1}
 grid:
   augment.level: [none, geom, geom_color]
 seeds: [0, 1, 2]

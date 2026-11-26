@@ -9,6 +9,7 @@ name: "abl-{model.name}-finetune"
 defaults:
   model: {drop_path_rate: 0.1}
   augment: {level: geom}
+  optim: {lr: 3.0e-5, weight_decay: 0.01}
 grid:
   model.name: [vit_small_deit, vit_small_dino]
 seeds: [0, 1, 2]

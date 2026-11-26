@@ -1,0 +1,17 @@
+{"type": "train", "epoch": 0.064, "step": 50, "loss": 0.16639, "lr": 0.0009995519081294009, "images_per_s": 444.5}
+{"type": "train", "epoch": 0.128, "step": 100, "loss": 0.13927, "lr": 0.0009839528618264632, "images_per_s": 537.4}
+{"type": "train", "epoch": 0.1921, "step": 150, "loss": 0.07618, "lr": 0.0009467459206196298, "images_per_s": 577.6}
+{"type": "train", "epoch": 0.2561, "step": 200, "loss": 0.14846, "lr": 0.0008895923282760279, "images_per_s": 600.0}
+{"type": "train", "epoch": 0.3201, "step": 250, "loss": 0.06638, "lr": 0.0008150439217908557, "images_per_s": 614.4}
+{"type": "train", "epoch": 0.3841, "step": 300, "loss": 0.07154, "lr": 0.000726429195031274, "images_per_s": 624.3}
+{"type": "train", "epoch": 0.4481, "step": 350, "loss": 0.06848, "lr": 0.0006277046856144633, "images_per_s": 631.6}
+{"type": "train", "epoch": 0.5122, "step": 400, "loss": 0.05126, "lr": 0.0005232783204113719, "images_per_s": 637.2}
+{"type": "train", "epoch": 0.5762, "step": 450, "loss": 0.09926, "lr": 0.000417812607080263, "images_per_s": 641.6}
+{"type": "train", "epoch": 0.6402, "step": 500, "loss": 0.08604, "lr": 0.00031601645888393277, "images_per_s": 645.1}
+{"type": "train", "epoch": 0.7042, "step": 550, "loss": 0.11333, "lr": 0.00022243494755425715, "images_per_s": 648.1}
+{"type": "train", "epoch": 0.7682, "step": 600, "loss": 0.06887, "lr": 0.00014124637147783437, "images_per_s": 650.6}
+{"type": "train", "epoch": 0.8323, "step": 650, "loss": 0.06106, "lr": 7.607569985649065e-05, "images_per_s": 652.7}
+{"type": "train", "epoch": 0.8963, "step": 700, "loss": 0.01387, "lr": 2.983272232943901e-05, "images_per_s": 654.5}
+{"type": "train", "epoch": 0.9603, "step": 750, "loss": 0.09905, "lr": 4.58213047568301e-06, "images_per_s": 656.1}
+{"type": "eval", "epoch": 1, "split": "id_val", "accuracy": 0.9854886769964243, "auroc": 0.9985710869083146, "sensitivity": 0.9828395953757225, "specificity": 0.9880840018876829, "ece": 0.0021954195372683935, "nll": 0.04267032216716006, "n": 33560}
+{"type": "eval", "epoch": 1, "split": "val", "accuracy": 0.9482007792803118, "auroc": 0.9875428824283379, "sensitivity": 0.9384024753609902, "specificity": 0.9579990831996332, "ece": 0.02371526688706135, "nll": 0.15518908386567232, "n": 34904}

@@ -1,8 +1,10 @@
 # CNN arm: ImageNet ResNet-50 fine-tuned with the final recipe.
-# optim.lr and optim.weight_decay are filled in from the E1 grid (Table T2).
+# Learning rate and weight decay were chosen in the E1 grid (configs/hp_resnet50.yaml,
+# results/tables/T2_hyperparameters_resnet50.csv) by validation-hospital accuracy.
 name: "resnet50-{augment.level}"
 defaults:
   model: {name: resnet50}
+  optim: {lr: 3.0e-4, weight_decay: 0.1}
 grid:
   augment.level: [geom_hed]
 seeds: [0, 1, 2, 3, 4]
