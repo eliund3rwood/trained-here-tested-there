@@ -42,6 +42,8 @@ CONFIGS = {
 }
 CONFIG_COLORS = dict(zip(CONFIGS, (COLORS["resnet50"], COLORS["vit_small_dino"], COLORS["resnet50"],
                                    COLORS["vit_small_dino"], COLORS["neutral"])))
+TICK_LABELS = ("ResNet-50\nalone", "ViT-S/16\nalone", "2 ResNet-50s\n(control)", "2 ViT-S/16s\n(control)",
+               "ResNet-50\n+ ViT-S/16")
 METRICS = ("accuracy", "auroc", "ece", "nll", "worst_slide_accuracy")
 
 
@@ -112,11 +114,11 @@ def main() -> int:
             ax.hlines(values.mean(), x - 0.15, x + 0.15, color=color, linewidth=2, zorder=2)
             ax.scatter(np.full(len(values), x), values, s=34, zorder=3, linewidth=1.2,
                        facecolor="white" if hollow else color, edgecolor=color)
-        ax.set_xticks(range(len(CONFIGS)), [n.replace(" (control)", "\n(control)").replace(" + ", " +\n")
-                                            for n in CONFIGS], fontsize=8)
+        ax.set_xticks(range(len(CONFIGS)), list(TICK_LABELS), fontsize=8)
         ax.set_title(SPLIT_LABELS[split], fontsize=10)
         ax.set_ylabel("Accuracy (%)")
-    fig.suptitle("Averaging a ResNet-50 and a ViT-S/16 (points: five seed pairs)", fontsize=11, fontweight="bold")
+    fig.suptitle("Averaging a ResNet-50 and a ViT-S/16 (points: five seed pairs; hollow: same-architecture controls)",
+                 fontsize=11, fontweight="bold", y=1.03)
     save_figure(fig, "F9_ensemble", runs)
     return 0
 

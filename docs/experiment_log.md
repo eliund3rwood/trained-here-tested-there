@@ -192,3 +192,127 @@ Source: `results/tables/T6*`, `T8_saliency.csv`; `results/figures/F6*`, `F8_sali
   share of saliency in the centre for every model and shows structure on a blank
   grey image, so it is reported as unreliable at this resolution rather than as
   evidence of localisation.
+
+## Freeze (gate G2) · 2026-11-27
+
+Eli reviewed E2–E7 and approved the recipe. `scripts/freeze.py` recorded commit
+`de69521` and 60 run ids in `configs/FREEZE.json` (commit `0f1f693`). No
+training or evaluation configuration changed afterwards; later commits touch
+analysis, serving and documentation only. Every frozen run was then evaluated
+once on the test hospital (`python -m hospitalshift.evaluate --frozen --split test`).
+
+## E5 (test part) · The test hospital (2026-11-27)
+
+Source: `results/tables/T1b_baselines.csv`, `T3_augmentation.csv`, `T4_architectures.csv`, `T5_ablation.csv`.
+
+| | Familiar (val) | Unseen (val) | Unseen (test) |
+|---|---|---|---|
+| Published ERM, DenseNet-121 from scratch (10 seeds) | 93.2 ± 5.2 | 84.9 ± 3.1 | 70.3 ± 6.4 |
+| Ours, same configuration (3 seeds) | 90.9 ± 8.5 | 85.1 ± 1.6 | 64.2 ± 5.8 |
+| Ours, same + HED stain jitter (3 seeds) | 97.1 ± 0.3 | 92.9 ± 0.5 | **93.8 ± 0.5** |
+| ResNet-50, no augmentation (3) | 99.3 ± 0.2 | 93.0 ± 0.5 | 82.0 ± 5.1 |
+| ResNet-50, flips + rotations (3) | 99.1 ± 0.2 | 92.9 ± 0.2 | 77.9 ± 1.2 |
+| ResNet-50, + colour jitter (3) | 99.0 ± 0.1 | 94.5 ± 0.1 | 94.1 ± 1.0 |
+| ResNet-50, + HED stain jitter (5) | 98.9 ± 0.1 | 94.8 ± 0.3 | 93.6 ± 0.7 |
+| DenseNet-121, + HED (3) | 98.8 ± 0.0 | 95.0 ± 0.2 | 94.9 ± 1.5 |
+| ViT-S/16 DINO, + HED (5) | 99.2 ± 0.2 | 95.2 ± 0.1 | **96.3 ± 0.4** |
+
+**Observations.**
+- The test hospital is a harder shift than the validation hospital for models
+  without colour augmentation: the naive ResNet-50 drops to 82.0% (one seed
+  76.6%), and flips and rotations alone do not help (77.9%).
+- Any colour augmentation closes most of the gap: + colour jitter 94.1, + HED
+  jitter 93.2 on the same three seeds (93.6 over five). On the test hospital the
+  two colour augmentations are indistinguishable; the validation hospital's
+  preference for HED (95.0 against 94.5) did not carry over.
+- Our run of the published configuration (64.2 ± 5.8) lies within one standard
+  deviation of the published 70.3 ± 6.4. Adding stain jitter alone, with nothing
+  else changed, gives 93.8 ± 0.5, 23.5 points above the published number.
+- The ViT is best on the test hospital (96.3 ± 0.4) and has the lowest test ECE
+  (2.1 against 3.7 for ResNet-50). Architecture differences are larger on test
+  than on validation.
+- Ablation on test (T5): DeiT 94.4 ± 0.6 / DINO 92.2 ± 1.8 fine-tuned; DeiT
+  92.1 ± 0.2 / DINO 90.6 ± 0.2 frozen. Fine-tuning is again the larger factor,
+  but the checkpoint ordering reverses relative to validation (DINO was ahead
+  when frozen). Which checkpoint transfers better is hospital-dependent; no
+  general claim about the checkpoints is made.
+- The colour-only logistic regression scores 74.0% on the validation hospital
+  but 49.1% (chance) on the test hospital: stain statistics that predict the
+  label in some hospitals do not transfer.
+- The hyperparameter grid was also evaluated on test (it is in the freeze
+  manifest). For ResNet-50 the highest test accuracy is at lr 3e-3, not the
+  validation-selected 3e-4. This is reported, not acted on: changing the recipe
+  now would select on the test hospital.
+
+### Error analysis and saliency on the test hospital
+
+Source: `T6b_failure_decomposition.csv`, `T6c_confusion_test.csv`, `F6a_per_slide_test.csv`,
+`T6d_error_by_stain_distance_test.csv`, `T8_saliency.csv`. Three seeds per model.
+
+- **Different failure from the validation hospital.** On the test hospital the
+  naive model mostly *misses tumor*: sensitivity 65.2%, specificity 98.9%
+  (seed 0: 10,457 missed tumors against 872 false alarms). Stain augmentation
+  raises sensitivity to 87.1% (ResNet-50) and 93.8% (ViT).
+- **Threshold versus ranking.** Here a re-tuned threshold would recover 7.1 of
+  the naive model's points (82.0 → 89.2) and its ECE is 14.0%: much of its test
+  loss is a shifted, overconfident decision boundary, while its AUROC (94.9)
+  also falls. For the stain-augmented models the threshold loss is 1.2
+  (ResNet-50) and 0.5 (ViT) points.
+- **Per slide (F6a).** Slide 29 drives the naive model's failure (55.9%; 88.4%
+  robust ResNet-50; 93.9% ViT). Slide 22 is hard for every model (79–89%).
+- **Stain distance (F6c).** Unlike the validation hospital, on the test hospital
+  the naive model's error rate rises with stain distance from the training
+  hospitals, from 2.8% in the closest decile to 42.2% in the 8th, then falls in
+  the last two deciles. The stain-augmented ResNet-50 peaks at 17.2% and the
+  ViT at 8.8%.
+- **Errors shared across seeds.** Wrong for every seed: 11.2% (naive), 4.5%
+  (robust ResNet-50), 2.1% (ViT) of test patches.
+- **Saliency.** Occlusion centre/off-centre ratio on test tumor patches: robust
+  ResNet-50 1.17 (centre most important in 60%), naive 0.80 (43%), ViT 0.70
+  (24%), the same ordering as on validation.
+
+## E8 · Ensemble (2026-11-27)
+
+Source: `results/tables/T9_ensemble*.csv`, `results/figures/F9_ensemble.png`.
+Probability average of ResNet-50 seed s and ViT-S/16 seed s (five pairs), with
+two-seed ensembles of one architecture as controls.
+
+| Unseen hospital | ResNet-50 | ViT-S/16 | 2 ResNet-50s | 2 ViT-S/16s | ResNet-50 + ViT |
+|---|---|---|---|---|---|
+| Validation, accuracy | 94.83 | 95.17 | 95.10 | 95.44 | 95.54 |
+| Validation, ECE | 2.45 | 2.89 | 1.74 | 2.28 | 1.58 |
+| Test, accuracy | 93.56 | 96.30 | 93.83 | 96.51 | 95.66 |
+| Test, ECE | 3.73 | 2.08 | 2.96 | 1.56 | 1.62 |
+
+**Observations.** On the validation hospital the mixed ensemble beats both its
+members in 5 of 5 pairs. On the test hospital it beats the ResNet-50 (+2.1
+points, 5 of 5) but not the ViT (−0.6, 0 of 5): averaging with a weaker member
+pulls the better one down. The two-ViT ensemble is the best configuration on
+test (96.51, ECE 1.56). Ensembling reliably improves calibration; it improves
+accuracy only when the members are similarly accurate.
+
+## E9 · Stain counterfactuals (2026-11-27)
+
+Source: `results/tables/T10*.csv`, `results/figures/F10a–c`. Inference only, on
+4,000-patch random samples, three seeds per model.
+
+- **Stain sweep (F10a).** Scaling eosin to 0.5x drops the naive ResNet-50 from
+  99.3% to 78% on familiar-hospital tissue; both stain-augmented models stay
+  within 0.4 points of their unedited accuracy over the whole 0.5x–2x range for
+  both stains.
+- **Stain transfer (F10b, T10b).** Familiar-hospital tissue recoloured as each
+  hospital, by source hospital. The diagonal (recoloured as itself) is exactly
+  zero, as it must be. The naive model changes up to 27% of its answers when
+  hospital 3 tissue is recoloured as hospital 4, a hospital it was trained on:
+  it learned hospital-specific colour, not a colour-independent tumor
+  appearance. The stain-augmented models change at most 1.4% (ResNet-50) and
+  0.7% (ViT) of answers in any cell.
+- **Normalising the unseen hospital.** Recolouring test-hospital patches to the
+  average training profile does not rescue the naive model (82.4 → 67.8%,
+  sd 11.7): the average profile is itself a colouring no training hospital had.
+- **Greyscale.** Removing colour drops the naive model to 66.8% on familiar
+  tissue; the stain-augmented ResNet-50 keeps 96.5% and the ViT 97.3%.
+
+These show that the naive model's predictions depend strongly on stain colour
+and that stain augmentation removes most of that dependence. They do not show
+that stain is the only difference between hospitals.

@@ -10,8 +10,9 @@ is caused by the colour edit.
                      spread over tissue pixels, in HED space)
     greyscale        remove colour entirely
 
-Transfer to each of the three training hospitals is the control: it applies
-the same processing but to a stain profile the models were trained on.
+Recolouring a patch as its own hospital is the identity, which serves as the
+control; recolouring it as another training hospital gives a stain profile the
+models saw in training, but on tissue they never saw in that colouring.
 
 These interventions show how sensitive predictions are to stain appearance.
 They do not show that staining is the only difference between hospitals;

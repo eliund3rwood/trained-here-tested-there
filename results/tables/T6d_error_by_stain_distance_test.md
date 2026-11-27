@@ -1,0 +1,32 @@
+| model | bin | error_rate | median_distance |
+|---|---|---|---|
+| ResNet-50, no augmentation (naive) | 1 | 0.0277 | 0.5787 |
+| ResNet-50, no augmentation (naive) | 2 | 0.1051 | 1.0210 |
+| ResNet-50, no augmentation (naive) | 3 | 0.0910 | 1.5094 |
+| ResNet-50, no augmentation (naive) | 4 | 0.1170 | 2.3293 |
+| ResNet-50, no augmentation (naive) | 5 | 0.1940 | 2.7335 |
+| ResNet-50, no augmentation (naive) | 6 | 0.2675 | 3.1233 |
+| ResNet-50, no augmentation (naive) | 7 | 0.3399 | 3.6853 |
+| ResNet-50, no augmentation (naive) | 8 | 0.4216 | 4.7246 |
+| ResNet-50, no augmentation (naive) | 9 | 0.1852 | 6.5518 |
+| ResNet-50, no augmentation (naive) | 10 | 0.0507 | 9.0416 |
+| ResNet-50, stain augmentation (robust) | 1 | 0.0236 | 0.5787 |
+| ResNet-50, stain augmentation (robust) | 2 | 0.0943 | 1.0210 |
+| ResNet-50, stain augmentation (robust) | 3 | 0.0725 | 1.5094 |
+| ResNet-50, stain augmentation (robust) | 4 | 0.0442 | 2.3293 |
+| ResNet-50, stain augmentation (robust) | 5 | 0.0230 | 2.7335 |
+| ResNet-50, stain augmentation (robust) | 6 | 0.0288 | 3.1233 |
+| ResNet-50, stain augmentation (robust) | 7 | 0.0584 | 3.6853 |
+| ResNet-50, stain augmentation (robust) | 8 | 0.1716 | 4.7246 |
+| ResNet-50, stain augmentation (robust) | 9 | 0.1214 | 6.5518 |
+| ResNet-50, stain augmentation (robust) | 10 | 0.0401 | 9.0416 |
+| ViT-S/16 DINO, stain augmentation | 1 | 0.0159 | 0.5787 |
+| ViT-S/16 DINO, stain augmentation | 2 | 0.0417 | 1.0210 |
+| ViT-S/16 DINO, stain augmentation | 3 | 0.0388 | 1.5094 |
+| ViT-S/16 DINO, stain augmentation | 4 | 0.0291 | 2.3293 |
+| ViT-S/16 DINO, stain augmentation | 5 | 0.0134 | 2.7335 |
+| ViT-S/16 DINO, stain augmentation | 6 | 0.0158 | 3.1233 |
+| ViT-S/16 DINO, stain augmentation | 7 | 0.0238 | 3.6853 |
+| ViT-S/16 DINO, stain augmentation | 8 | 0.0665 | 4.7246 |
+| ViT-S/16 DINO, stain augmentation | 9 | 0.0880 | 6.5518 |
+| ViT-S/16 DINO, stain augmentation | 10 | 0.0259 | 9.0416 |

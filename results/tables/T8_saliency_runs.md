@@ -18,3 +18,12 @@
 | ViT-S/16 DINO, stain augmentation | val | 0 | 1500 | nan | nan | 8.2879 | 1.5359 | 1.9993 | 0.7682 | 0.2980 |
 | ViT-S/16 DINO, stain augmentation | val | 1 | 1500 | nan | nan | 9.8832 | 1.3106 | 1.9891 | 0.6589 | 0.2213 |
 | ViT-S/16 DINO, stain augmentation | val | 2 | 1500 | nan | nan | 8.1495 | 1.1418 | 1.9966 | 0.5719 | 0.1760 |
+| ResNet-50, no augmentation (naive) | test | 0 | 1500 | 0.0431 | 0.0000 | 4.8097 | 0.1258 | 0.4549 | 0.2766 | 0.3373 |
+| ResNet-50, no augmentation (naive) | test | 1 | 1500 | 0.0390 | 0.1477 | 0.8167 | 1.8834 | 1.3318 | 1.4141 | 0.6253 |
+| ResNet-50, no augmentation (naive) | test | 2 | 1500 | 0.0381 | 0.2469 | 2.5491 | 1.4352 | 2.0017 | 0.7170 | 0.3407 |
+| ResNet-50, stain augmentation (robust) | test | 0 | 1500 | 0.0681 | 0.0000 | 9.0335 | 6.9940 | 5.3900 | 1.2976 | 0.7387 |
+| ResNet-50, stain augmentation (robust) | test | 1 | 1500 | 0.0707 | 0.0000 | 9.1506 | 4.1837 | 3.4895 | 1.1990 | 0.6160 |
+| ResNet-50, stain augmentation (robust) | test | 2 | 1500 | 0.0712 | 0.0000 | 9.2980 | 2.3508 | 2.3488 | 1.0008 | 0.4533 |
+| ViT-S/16 DINO, stain augmentation | test | 0 | 1500 | nan | nan | 9.6957 | 1.5375 | 1.9754 | 0.7783 | 0.2860 |
+| ViT-S/16 DINO, stain augmentation | test | 1 | 1500 | nan | nan | 10.8246 | 1.4726 | 1.8845 | 0.7814 | 0.2813 |
+| ViT-S/16 DINO, stain augmentation | test | 2 | 1500 | nan | nan | 7.4985 | 0.9440 | 1.7081 | 0.5527 | 0.1507 |

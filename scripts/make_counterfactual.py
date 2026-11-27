@@ -7,9 +7,10 @@ ViT-S/16 (stain augmentation), three seeds each:
     T10a / F10a  stain sweep: familiar-hospital patches with haematoxylin or
                  eosin concentration scaled from 0.5x to 2x
     T10b / F10b  stain transfer: familiar-hospital patches recoloured to each
-                 hospital's stain profile (the three training hospitals are
-                 the control), and unseen-hospital patches recoloured to the
-                 training hospitals' profile
+                 hospital's stain profile, reported by the hospital each patch
+                 came from (recolouring a hospital as itself is the identity,
+                 so the diagonal is the no-change control); and unseen-hospital
+                 patches recoloured to the average training-hospital profile
     T10c         greyscale: colour removed
 
 "Changed answers" is the share of patches whose predicted class differs from
@@ -72,6 +73,12 @@ def edited(images: torch.Tensor, edit) -> torch.Tensor:
     return torch.cat([(p.clamp(0, 1) * 255).round().to(torch.uint8).cpu() for p in parts])
 
 
+def short_label(label: str) -> str:
+    return {"ResNet-50, no augmentation (naive)": "ResNet-50, naive",
+            "ResNet-50, stain augmentation (robust)": "ResNet-50, stain augmentation",
+            "ViT-S/16 DINO, stain augmentation": "ViT-S/16 DINO, stain augmentation"}[label]
+
+
 def sample(dataset: Camelyon17, split: str, device: torch.device, seed: int = 0):
     rows = dataset.rows(split)
     rows = np.sort(np.random.default_rng(seed).choice(rows, size=N, replace=False))
@@ -129,7 +136,7 @@ def main() -> int:
     del familiar, unseen
     torch.cuda.empty_cache()
 
-    records, example_probs = [], {}
+    records, transfer_cells, example_probs = [], [], {}
     for label, prefix in MODELS.items():
         for seed in SEEDS:
             run_id = f"{prefix}-s{seed}"
@@ -150,6 +157,16 @@ def main() -> int:
                     "mean_p_tumor_on_normal": float(prob[y == 0].mean()),
                     "mean_p_tumor_on_tumor": float(prob[y == 1].mean()),
                 })
+                if key[0] == "transfer":
+                    # Split by the hospital each patch came from: recolouring a hospital
+                    # to its own profile is the identity, so the diagonal is the control.
+                    for hospital in (0, 3, 4):
+                        m = familiar_c == hospital
+                        transfer_cells.append({
+                            "model": label, "seed": seed, "from": hospital, "to": key[2],
+                            "accuracy": float((pred[m] == y[m]).mean()),
+                            "changed_answers": float((pred[m] != ref_pred[m]).mean()),
+                        })
                 if seed == 0 and key[0] == "transfer":
                     example_probs[(label, key[2])] = prob
             del model
@@ -189,25 +206,43 @@ def main() -> int:
         ax.set(xlabel=f"{stain.capitalize()} concentration (1x = unedited)", title=f"Scaling {stain}")
     axes[0].set_ylabel("Accuracy on familiar-hospital patches (%)")
     axes[0].legend(fontsize=8, loc="lower left")
-    fig.suptitle("Same tissue, different stain strength (mean ± sd of 3 seeds)", fontsize=11, fontweight="bold")
+    fig.suptitle("Same tissue, different stain strength (mean ± sd of 3 seeds)", fontsize=11, fontweight="bold",
+                 y=1.03)
     save_figure(fig, "F10a_stain_sweep", sweep)
 
-    # F10b: accuracy after recolouring familiar patches to each hospital's profile.
-    part = transfer[transfer["intervention"] == "transfer"]
-    order = list(HOSPITAL_NAMES.values())
-    fig, ax = plt.subplots(figsize=(8.5, 3.6))
-    width = 0.26
-    for i, (label, rows) in enumerate(part.groupby("model", sort=False)):
-        rows = rows.set_index("setting").reindex(order)
-        x = np.arange(len(order)) + (i - 1) * width
-        ax.errorbar(x, rows["accuracy"], yerr=rows["accuracy_sd"], fmt="o", markersize=6, capsize=2,
-                    color=MODEL_COLORS[label], label=label)
-    ax.axvspan(2.5, 4.5, color="#D55E00", alpha=0.07, linewidth=0)
-    ax.set_xticks(range(len(order)), [f"recoloured as\n{h}" for h in order], fontsize=8)
-    ax.set_ylabel("Accuracy on familiar-hospital patches (%)")
-    ax.set_title("Familiar-hospital tissue recoloured to each hospital's stain (mean ± sd of 3 seeds)", fontsize=10)
-    ax.legend(fontsize=8, loc="lower left")
-    save_figure(fig, "F10b_stain_transfer", part)
+    # T10b matrix and F10b: share of answers changed, by source and target hospital.
+    cells = pd.DataFrame(transfer_cells)
+    cells.to_csv(RUNS_DIR.parent / "tables" / "T10b_transfer_matrix_runs.csv", index=False)
+    matrix = cells.groupby(["model", "from", "to"], sort=False)[["accuracy", "changed_answers"]].mean().reset_index()
+    matrix[["accuracy", "changed_answers"]] *= 100
+    wide = matrix.pivot_table(index=["model", "from"], columns="to", values="changed_answers", sort=False)
+    wide = wide[list(HOSPITAL_NAMES)].rename(columns=lambda h: f"as {HOSPITAL_NAMES[h]}").reset_index()
+    wide["from"] = wide["from"].map(lambda h: f"hospital {h}")
+    save_table(wide, "T10b_transfer_matrix_changed_answers", float_format="%.2f")
+    print(wide.to_string(index=False))
+
+    targets = list(HOSPITAL_NAMES)
+    vmax = max(1.0, matrix["changed_answers"].max())
+    fig, axes = plt.subplots(1, len(MODELS), figsize=(4.3 * len(MODELS), 2.9), sharey=True)
+    for ax, label in zip(axes, MODELS):
+        grid = (matrix[matrix["model"] == label].pivot(index="from", columns="to", values="changed_answers")
+                .reindex(index=[0, 3, 4], columns=targets))
+        ax.imshow(grid.to_numpy(), cmap="Blues", vmin=0, vmax=vmax, aspect="auto")
+        for r in range(grid.shape[0]):
+            for c in range(grid.shape[1]):
+                value = grid.iat[r, c]
+                ax.text(c, r, f"{value:.1f}", ha="center", va="center", fontsize=8,
+                        color="white" if value > 0.6 * vmax else "black")
+        ax.set_xticks(range(len(targets)), [HOSPITAL_NAMES[h].replace(" (", "\n(") for h in targets], fontsize=7)
+        ax.set_yticks(range(3), [f"hospital {h}" for h in (0, 3, 4)], fontsize=8)
+        ax.set_title(short_label(label), fontsize=9)
+        ax.grid(False)
+        ax.set_xlabel("recoloured as")
+    axes[0].set_ylabel("patch from")
+    fig.suptitle("Answers changed (%) when familiar-hospital tissue is recoloured as another hospital\n"
+                 "(diagonal: recoloured as its own hospital, the no-change control; mean of 3 seeds)",
+                 fontsize=10, fontweight="bold", y=1.13)
+    save_figure(fig, "F10b_stain_transfer", matrix)
 
     # F10c: two example patches recoloured to every hospital, with naive and robust p(tumor).
     tumor_i = int(np.flatnonzero(familiar_y == 1)[0])

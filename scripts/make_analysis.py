@@ -111,7 +111,7 @@ def decomposition(splits: list[str]) -> None:
     np.atleast_1d(axes)[0].set_ylabel("Accuracy (%)")
     np.atleast_1d(axes)[0].legend(fontsize=8, loc="lower left")
     fig.suptitle("How much accuracy returns if the decision threshold is re-tuned? (mean of 3 seeds)", fontsize=11,
-                 fontweight="bold")
+                 fontweight="bold", y=1.04)
     save_figure(fig, "F6b_failure_decomposition", summary)
 
 

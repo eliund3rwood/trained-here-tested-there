@@ -1,9 +1,10 @@
 # Setup
 
-Two paths are described. **Path A** runs the web app and reproduces the reported
-numbers from the released model weights; it takes a few minutes and works on a
-CPU. **Path B** repeats the full training; it needs an NVIDIA GPU, about 45 GB of
-disk and roughly a day of GPU time.
+Two paths are described. **Path A** runs the web app with the released model
+weights and rebuilds every table and figure from the stored results; it takes a
+few minutes and works on a CPU. **Path B** downloads the dataset and repeats the
+training, evaluation and analyses; it needs an NVIDIA GPU, about 45 GB of disk
+and roughly a day of GPU time.
 
 Tested on Windows 11 with Python 3.13 and an NVIDIA RTX 5070 (driver 595.71).
 Linux should work with the same commands, using `source .venv/bin/activate`.
@@ -117,7 +118,9 @@ python -m hospitalshift.evaluate --frozen --split test
 python scripts/simple_baselines.py
 python scripts/make_tables.py
 python scripts/make_figures.py
-python scripts/make_analysis.py           # error analysis and Grad-CAM; needs the dataset and a GPU
+python scripts/make_ensemble.py           # from stored predictions; no GPU needed
+python scripts/make_analysis.py           # error analysis and saliency; needs the dataset and a GPU
+python scripts/make_counterfactual.py     # stain interventions; needs the dataset and a GPU
 ```
 
 ### 6. Notebooks

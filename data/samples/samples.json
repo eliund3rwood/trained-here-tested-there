@@ -382,5 +382,101 @@
     "label": "tumor",
     "slide": 16,
     "dataset_row": 45428
+  },
+  {
+    "file": "hospital2_normal_0.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "normal",
+    "slide": 24,
+    "dataset_row": 284837
+  },
+  {
+    "file": "hospital2_normal_1.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "normal",
+    "slide": 26,
+    "dataset_row": 293338
+  },
+  {
+    "file": "hospital2_normal_2.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "normal",
+    "slide": 27,
+    "dataset_row": 295251
+  },
+  {
+    "file": "hospital2_normal_3.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "normal",
+    "slide": 25,
+    "dataset_row": 296116
+  },
+  {
+    "file": "hospital2_normal_4.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "normal",
+    "slide": 24,
+    "dataset_row": 298112
+  },
+  {
+    "file": "hospital2_normal_5.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "normal",
+    "slide": 25,
+    "dataset_row": 299813
+  },
+  {
+    "file": "hospital2_tumor_0.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "tumor",
+    "slide": 22,
+    "dataset_row": 48643
+  },
+  {
+    "file": "hospital2_tumor_1.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "tumor",
+    "slide": 28,
+    "dataset_row": 62426
+  },
+  {
+    "file": "hospital2_tumor_2.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "tumor",
+    "slide": 28,
+    "dataset_row": 62995
+  },
+  {
+    "file": "hospital2_tumor_3.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "tumor",
+    "slide": 28,
+    "dataset_row": 66339
+  },
+  {
+    "file": "hospital2_tumor_4.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "tumor",
+    "slide": 28,
+    "dataset_row": 70492
+  },
+  {
+    "file": "hospital2_tumor_5.png",
+    "hospital": 2,
+    "role": "unseen, test",
+    "label": "tumor",
+    "slide": 28,
+    "dataset_row": 73598
   }
 ]
