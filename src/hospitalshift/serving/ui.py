@@ -1,8 +1,8 @@
 """Gradio interface: compare a naive and a robust tumor classifier on one patch.
 
 The user picks an example patch (or uploads one), optionally changes how
-strongly it is stained, and sees each model's tumor probability and where the
-CNN models are sensitive. The stain sliders reproduce, in a controlled way, the
+strongly it is stained, and sees each model's tumor probability and which
+part of the patch each model's tumor evidence comes from. The stain sliders reproduce, in a controlled way, the
 kind of colour difference that exists between hospitals.
 
 AI attribution: this file was generated with Claude Code (Anthropic).
@@ -124,8 +124,8 @@ def build_app(predictor: Predictor) -> gr.Blocks:
                     shown = gr.Image(label="The patch as the models see it", height=DISPLAY_SIZE + 40, interactive=False)
                     results = gr.HTML("<p>Choose an example patch or upload an image to begin.</p>")
                     overlays = gr.Gallery(
-                        label="Where each CNN model is sensitive (Grad-CAM; brighter = stronger evidence for tumor)",
-                        columns=2, height=DISPLAY_SIZE + 60, allow_preview=False, object_fit="contain",
+                        label="Where each model finds tumor evidence (brighter = hiding this area lowers its tumor score more)",
+                        columns=3, height=DISPLAY_SIZE + 60, allow_preview=False, object_fit="contain",
                     )
             outputs = [shown, results, overlays]
             gallery.select(choose_sample, [haematoxylin, eosin], [patch_state, truth_state, *outputs])

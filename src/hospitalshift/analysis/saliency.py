@@ -113,6 +113,16 @@ def occlusion_drops(model: PatchClassifier, images: torch.Tensor) -> tuple[torch
     return drops[:, 1, 1], off_centre.mean(dim=0)
 
 
+def block_map(drops: np.ndarray) -> np.ndarray:
+    """A 3x3 occlusion map (margin drops) scaled to [0, 1] and expanded to 96x96 pixels for display.
+
+    Blocks whose removal raises the tumor score are shown as zero.
+    """
+    scaled = np.clip(drops, 0, None)
+    scaled = scaled / max(float(scaled.max()), 1e-8)
+    return np.kron(scaled, np.ones((32, 32)))
+
+
 def overlay(image: np.ndarray, cam: np.ndarray, alpha: float = 0.45) -> np.ndarray:
     """Blend a saliency map over an RGB uint8 image; returns uint8 [H, W, 3]."""
     import matplotlib

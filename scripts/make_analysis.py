@@ -91,19 +91,27 @@ def decomposition(splits: list[str]) -> None:
     summary = table.groupby(["model", "split"], sort=False)[numeric].mean().mul(100).round(2).reset_index()
     save_table(summary, "T6b_failure_decomposition", float_format="%.2f")
 
+    # Dumbbells, not bars: the accuracy axis does not start at zero, and the
+    # quantity of interest is the gap between the two points.
     fig, axes = plt.subplots(1, len(splits), figsize=(4.2 * len(splits), 3.6), sharey=True)
+    low = max(40.0, np.floor(summary["accuracy"].min() - 1.5))
     for ax, split in zip(np.atleast_1d(axes), splits):
-        part = summary[summary["split"] == split]
-        x = np.arange(len(part))
-        ax.bar(x - 0.2, part["accuracy"], 0.4, color=[MODEL_COLORS[m] for m in part["model"]], label="threshold 0.5")
-        ax.bar(x + 0.2, part["best_threshold_accuracy"], 0.4, color=[MODEL_COLORS[m] for m in part["model"]],
-               alpha=0.45, hatch="//", edgecolor="white", label="best threshold for this hospital")
-        ax.set_xticks(x, [short(m) for m in part["model"]], fontsize=8)
+        part = summary[summary["split"] == split].reset_index(drop=True)
+        for x, row in part.iterrows():
+            color = MODEL_COLORS[row["model"]]
+            ax.plot([x, x], [row["accuracy"], row["best_threshold_accuracy"]], color=color, linewidth=2, zorder=1)
+            ax.scatter(x, row["accuracy"], color=color, s=48, zorder=3, edgecolor="white", linewidth=0.8,
+                       label="threshold 0.5" if x == 0 else None)
+            ax.scatter(x, row["best_threshold_accuracy"], facecolor="white", edgecolor=color, s=48, linewidth=1.6,
+                       zorder=3, label="best threshold for this hospital" if x == 0 else None)
+        ax.set_xticks(np.arange(len(part)), [short(m) for m in part["model"]], fontsize=8)
+        ax.set_xlim(-0.6, len(part) - 0.4)
         ax.set_title(SPLIT_LABELS[split], fontsize=10)
-        ax.set_ylim(max(40, summary["accuracy"].min() - 6), 100.5)
+        ax.set_ylim(low, 100.4)
     np.atleast_1d(axes)[0].set_ylabel("Accuracy (%)")
     np.atleast_1d(axes)[0].legend(fontsize=8, loc="lower left")
-    fig.suptitle("How much accuracy returns if the decision threshold is re-tuned?", fontsize=11, fontweight="bold")
+    fig.suptitle("How much accuracy returns if the decision threshold is re-tuned? (mean of 3 seeds)", fontsize=11,
+                 fontweight="bold")
     save_figure(fig, "F6b_failure_decomposition", summary)
 
 
@@ -173,13 +181,6 @@ def failure_gallery(dataset: Camelyon17, unseen: str, k: int = 8) -> None:
     )
     fig.tight_layout()
     save_figure(fig, f"F6d_confident_failures_{unseen}")
-
-
-def _block_map(drops: np.ndarray) -> np.ndarray:
-    """A 3x3 occlusion map scaled to [0, 1] and expanded to 96x96 pixels for display."""
-    scaled = np.clip(drops, 0, None)
-    scaled = scaled / max(scaled.max(), 1e-8)
-    return np.kron(scaled, np.ones((32, 32)))
 
 
 def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.device, n: int = 1500) -> None:
@@ -261,7 +262,7 @@ def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.devi
                 ax.add_patch(plt.Rectangle((32, 32), 32, 32, fill=False, edgecolor="white", linewidth=0.8))
             else:
                 values = examples[(unseen, label, kind)][c]
-                ax.imshow(saliency.overlay(images[c], values if kind == "gradcam" else _block_map(values)))
+                ax.imshow(saliency.overlay(images[c], values if kind == "gradcam" else saliency.block_map(values)))
                 if kind == "occlusion":
                     ax.set_xlabel(f"p(tumor)={examples[(unseen, label, 'probability')][c]:.2f}", fontsize=6)
             ax.set_xticks([])

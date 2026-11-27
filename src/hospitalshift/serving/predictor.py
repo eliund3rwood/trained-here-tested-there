@@ -2,7 +2,8 @@
 
 The predictor holds a small set of models (a naive classifier and the robust
 ones), applies an optional stain change to the input patch, and returns each
-model's tumor probability with a Grad-CAM overlay for the CNN models. It runs
+model's tumor probability with an occlusion map (which 32x32 block, when
+hidden, lowers the tumor score most). It runs
 on a GPU when one is available and on a CPU otherwise.
 
 AI attribution: this file was generated with Claude Code (Anthropic).
@@ -20,7 +21,7 @@ import torch
 from PIL import Image
 from safetensors.torch import load_file
 
-from ..analysis.saliency import grad_cam, overlay
+from ..analysis.saliency import block_map, occlusion_map, overlay
 from ..data import PATCH_SIZE
 from ..models import PatchClassifier, build_model
 from ..stain import scale_shift_stains
@@ -45,7 +46,7 @@ class Prediction:
     label: str
     role: str
     prob_tumor: float
-    saliency: np.ndarray | None  # uint8 [96, 96, 3] overlay, CNN models only
+    saliency: np.ndarray | None  # uint8 [96, 96, 3] occlusion overlay
 
     @property
     def decision(self) -> str:
@@ -99,15 +100,15 @@ class Predictor:
 
     def predict(self, patch: np.ndarray, with_saliency: bool = True) -> list[Prediction]:
         """Score one prepared patch with every loaded model, plus their average."""
-        x = torch.from_numpy(patch).permute(2, 0, 1)[None].float().div(255.0).to(self.device)
+        x = torch.from_numpy(np.array(patch)).permute(2, 0, 1)[None].float().div(255.0).to(self.device)
         results = []
         for loaded in self.models:
             with torch.no_grad():
                 prob = loaded.model(x).float().softmax(dim=1)[0, 1].item()
-            cam = None
-            if with_saliency and loaded.model.spec.family == "cnn":
-                cam = overlay(patch, grad_cam(loaded.model, x)[0].cpu().numpy())
-            results.append(Prediction(loaded.key, loaded.label, loaded.role, prob, cam))
+            # Block occlusion rather than Grad-CAM: the analysis (Table T8) found
+            # Grad-CAM unreliable at this resolution, and occlusion works for the ViT too.
+            heat = overlay(patch, block_map(occlusion_map(loaded.model, x)[0].cpu().numpy())) if with_saliency else None
+            results.append(Prediction(loaded.key, loaded.label, loaded.role, prob, heat))
         robust = [r.prob_tumor for r in results if r.role == "robust"]
         if len(robust) > 1:
             results.append(Prediction("ensemble", "Average of the robust models", "robust", float(np.mean(robust)), None))
