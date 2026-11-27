@@ -1,0 +1,4 @@
+{"type": "train", "epoch": 0.0212, "step": 50, "loss": 0.31919, "lr": 6.3559322033898304e-06, "images_per_s": 707.8}
+{"type": "train", "epoch": 0.0423, "step": 100, "loss": 0.15572, "lr": 1.2711864406779661e-05, "images_per_s": 793.6}
+{"type": "train", "epoch": 0.0635, "step": 150, "loss": 0.07978, "lr": 1.9067796610169494e-05, "images_per_s": 827.1}
+{"type": "train", "epoch": 0.0847, "step": 200, "loss": 0.12473, "lr": 2.5423728813559322e-05, "images_per_s": 836.0}

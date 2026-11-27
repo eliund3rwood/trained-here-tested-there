@@ -1,0 +1,111 @@
+{
+  "best_epoch": 1,
+  "config": {
+    "augment": {
+      "hed_scale": 0.4,
+      "hed_shift": 0.015,
+      "level": "geom"
+    },
+    "data": {
+      "subset_seed": 0,
+      "train_subset": null
+    },
+    "model": {
+      "drop_path_rate": 0.0,
+      "drop_rate": 0.1,
+      "freeze_backbone": false,
+      "image_size": 224,
+      "name": "resnet50",
+      "pretrained": true
+    },
+    "optim": {
+      "accumulate": 1,
+      "grad_clip": 1.0,
+      "lr": 0.0003,
+      "momentum": 0.9,
+      "name": "adamw",
+      "schedule": "warmup_cosine",
+      "warmup_fraction": 0.05,
+      "weight_decay": 0.1
+    },
+    "seed": 2,
+    "train": {
+      "amp": true,
+      "batch_size": 128,
+      "early_stop_patience": 2,
+      "epochs": 2,
+      "eval_batch_size": 512,
+      "log_every": 50
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5070",
+  "epochs_run": 2,
+  "eval_seconds": 73.8,
+  "git_commit": "9798b9d43bc49d4da24d5b27d6817ccb846ab785",
+  "history": [
+    {
+      "epoch": 1,
+      "id_val_accuracy": 0.9896901072705602,
+      "id_val_auroc": 0.9994651199357178,
+      "id_val_ece": 0.0014481785645932873,
+      "id_val_nll": 0.028528890733672423,
+      "id_val_sensitivity": 0.984405105973025,
+      "id_val_specificity": 0.9948678621991506,
+      "seconds": 443.7,
+      "val_accuracy": 0.931297272518909,
+      "val_auroc": 0.9815292939439431,
+      "val_ece": 0.03266695829283744,
+      "val_nll": 0.20815719316180417,
+      "val_sensitivity": 0.9484299793719917,
+      "val_specificity": 0.9141645656658263
+    },
+    {
+      "epoch": 2,
+      "id_val_accuracy": 0.9932955899880811,
+      "id_val_auroc": 0.9996521687439361,
+      "id_val_ece": 0.0014756966553613156,
+      "id_val_nll": 0.021170800590394702,
+      "id_val_sensitivity": 0.991871387283237,
+      "id_val_specificity": 0.9946908919301557,
+      "seconds": 443.7,
+      "val_accuracy": 0.9198372679349072,
+      "val_auroc": 0.976037775253524,
+      "val_ece": 0.04105468152822289,
+      "val_nll": 0.2485626083207181,
+      "val_sensitivity": 0.9444189777675911,
+      "val_specificity": 0.8952555581022232
+    }
+  ],
+  "metrics": {
+    "id_val": {
+      "accuracy": 0.9896901072705602,
+      "auroc": 0.9994651199357178,
+      "ece": 0.0014481785645932873,
+      "n": 33560,
+      "nll": 0.028528890733672423,
+      "sensitivity": 0.984405105973025,
+      "specificity": 0.9948678621991506
+    },
+    "val": {
+      "accuracy": 0.931297272518909,
+      "auroc": 0.9815292939439431,
+      "ece": 0.03266695829283744,
+      "n": 34904,
+      "nll": 0.20815719316180417,
+      "sensitivity": 0.9484299793719917,
+      "specificity": 0.9141645656658263
+    }
+  },
+  "model_timm_name": "resnet50.a1_in1k",
+  "parameters": 23512130,
+  "peak_vram_gb": 5.64,
+  "run_id": "resnet50-geom-s2",
+  "selection": "val_accuracy",
+  "stopped_early": false,
+  "train_images_per_epoch": 302336,
+  "train_images_per_s": 681.3,
+  "train_patches": 302436,
+  "train_seconds": 887.5,
+  "trainable_parameters": 23512130,
+  "wall_seconds": 961.8
+}

@@ -1,0 +1,159 @@
+{
+  "best_epoch": 2,
+  "config": {
+    "augment": {
+      "hed_scale": 0.4,
+      "hed_shift": 0.015,
+      "level": "none"
+    },
+    "data": {
+      "subset_seed": 0,
+      "train_subset": null
+    },
+    "model": {
+      "drop_path_rate": 0.0,
+      "drop_rate": 0.0,
+      "freeze_backbone": false,
+      "image_size": 96,
+      "name": "densenet121",
+      "pretrained": false
+    },
+    "optim": {
+      "accumulate": 1,
+      "grad_clip": null,
+      "lr": 0.001,
+      "momentum": 0.9,
+      "name": "sgd",
+      "schedule": "none",
+      "warmup_fraction": 0.05,
+      "weight_decay": 0.01
+    },
+    "seed": 0,
+    "train": {
+      "amp": true,
+      "batch_size": 32,
+      "early_stop_patience": 5,
+      "epochs": 5,
+      "eval_batch_size": 512,
+      "log_every": 50
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5070",
+  "epochs_run": 5,
+  "eval_seconds": 48.2,
+  "git_commit": "9798b9d43bc49d4da24d5b27d6817ccb846ab785",
+  "history": [
+    {
+      "epoch": 1,
+      "id_val_accuracy": 0.9621275327771156,
+      "id_val_auroc": 0.9935852344424152,
+      "id_val_ece": 0.01411550343694909,
+      "id_val_nll": 0.10574731485669556,
+      "id_val_sensitivity": 0.9730852601156069,
+      "id_val_specificity": 0.9513921661160925,
+      "seconds": 536.8,
+      "val_accuracy": 0.8041198716479486,
+      "val_auroc": 0.9071332500410149,
+      "val_ece": 0.12086489078561322,
+      "val_nll": 0.619593101622896,
+      "val_sensitivity": 0.8306211322484529,
+      "val_specificity": 0.7776186110474445
+    },
+    {
+      "epoch": 2,
+      "id_val_accuracy": 0.9503873659117997,
+      "id_val_auroc": 0.9881362859748618,
+      "id_val_ece": 0.012544851605779471,
+      "id_val_nll": 0.14195179863564264,
+      "id_val_sensitivity": 0.9632105009633911,
+      "id_val_specificity": 0.9378244454931571,
+      "seconds": 534.7,
+      "val_accuracy": 0.8555752922301169,
+      "val_auroc": 0.9305760956518225,
+      "val_ece": 0.08648089768540132,
+      "val_nll": 0.4354213419223169,
+      "val_sensitivity": 0.9326151730460692,
+      "val_specificity": 0.7785354114141646
+    },
+    {
+      "epoch": 3,
+      "id_val_accuracy": 0.9334028605482717,
+      "id_val_auroc": 0.9875168722738393,
+      "id_val_ece": 0.017127478809220983,
+      "id_val_nll": 0.1635929020019877,
+      "id_val_sensitivity": 0.8930635838150289,
+      "id_val_specificity": 0.9729235488437943,
+      "seconds": 535.4,
+      "val_accuracy": 0.8515929406371763,
+      "val_auroc": 0.9343259966933828,
+      "val_ece": 0.07432814698652282,
+      "val_nll": 0.3944123370242551,
+      "val_sensitivity": 0.9300366720146688,
+      "val_specificity": 0.7731492092596837
+    },
+    {
+      "epoch": 4,
+      "id_val_accuracy": 0.9665375446960668,
+      "id_val_auroc": 0.995549514209792,
+      "id_val_ece": 0.024789941064872013,
+      "id_val_nll": 0.10801155977075887,
+      "id_val_sensitivity": 0.945628612716763,
+      "id_val_specificity": 0.987022180273714,
+      "seconds": 534.6,
+      "val_accuracy": 0.7995358698143479,
+      "val_auroc": 0.8744301451651362,
+      "val_ece": 0.08517285769672045,
+      "val_nll": 0.4847276765093718,
+      "val_sensitivity": 0.8763465505386202,
+      "val_specificity": 0.7227251890900757
+    },
+    {
+      "epoch": 5,
+      "id_val_accuracy": 0.8156436233611443,
+      "id_val_auroc": 0.9375892860897732,
+      "id_val_ece": 0.12853167789675857,
+      "id_val_nll": 0.5015240153677625,
+      "id_val_sensitivity": 0.6445688824662813,
+      "id_val_specificity": 0.983246814535158,
+      "seconds": 534.4,
+      "val_accuracy": 0.7461035984414394,
+      "val_auroc": 0.851686649092033,
+      "val_ece": 0.14417956907626917,
+      "val_nll": 0.6580652719880525,
+      "val_sensitivity": 0.5924822369928948,
+      "val_specificity": 0.8997249598899839
+    }
+  ],
+  "metrics": {
+    "id_val": {
+      "accuracy": 0.9503873659117997,
+      "auroc": 0.9881362859748618,
+      "ece": 0.012544851605779471,
+      "n": 33560,
+      "nll": 0.14195179863564264,
+      "sensitivity": 0.9632105009633911,
+      "specificity": 0.9378244454931571
+    },
+    "val": {
+      "accuracy": 0.8555752922301169,
+      "auroc": 0.9305760956518225,
+      "ece": 0.08648089768540132,
+      "n": 34904,
+      "nll": 0.4354213419223169,
+      "sensitivity": 0.9326151730460692,
+      "specificity": 0.7785354114141646
+    }
+  },
+  "model_timm_name": "densenet121.tv_in1k",
+  "parameters": 6955906,
+  "peak_vram_gb": 1.1,
+  "run_id": "baseline-densenet121-scratch-s0",
+  "selection": "val_accuracy",
+  "stopped_early": false,
+  "train_images_per_epoch": 302432,
+  "train_images_per_s": 565.1,
+  "train_patches": 302436,
+  "train_seconds": 2675.9,
+  "trainable_parameters": 6955906,
+  "wall_seconds": 2724.8
+}

@@ -69,9 +69,11 @@ def figure_hospital_examples() -> None:
             for spine in axes[r, c].spines.values():
                 spine.set_visible(False)
         axes[r, 0].set_ylabel(f"Hospital {hospital}\n{roles[hospital]}", fontsize=8, rotation=0, ha="right", va="center")
-    axes[0, per_class // 2].set_title("Normal tissue", loc="left")
-    axes[0, per_class + per_class // 2].set_title("Tumor", loc="left")
-    fig.suptitle("The same tissue types look different at each hospital", y=1.0, fontsize=11, fontweight="bold")
+    fig.subplots_adjust(top=0.86, wspace=0.06, hspace=0.08)
+    for first, last, text in ((0, per_class - 1, "Normal tissue"), (per_class, 2 * per_class - 1, "Tumor")):
+        left, right = axes[0, first].get_position().x0, axes[0, last].get_position().x1
+        fig.text((left + right) / 2, 0.875, text, ha="center", va="bottom", fontsize=10, fontweight="bold")
+    fig.suptitle("The same tissue types look different at each hospital", y=0.96, fontsize=11, fontweight="bold")
     save_figure(fig, "F1_hospital_examples")
     print("F1 written")
 
@@ -104,13 +106,29 @@ def figure_training_curves() -> None:
     print("F2 written")
 
 
-def _seed_strip(ax, positions, groups, column, color, offset=0.0, label=None) -> None:
-    """Mean bar with every seed drawn as a point, so spread across seeds stays visible."""
-    means = [100 * g[column].mean() for g in groups]
-    ax.bar(np.asarray(positions) + offset, means, width=0.36, color=color, alpha=0.35, label=label)
-    for x, g in zip(positions, groups):
+MARKERS = {"id_val": "o", "val": "s", "test": "^"}
+
+
+def _seed_strip(ax, positions, groups, column, color, offset=0.0, label=None, marker="o") -> None:
+    """Every seed as a point with a tick at the mean.
+
+    Points, not bars: the accuracy axis is zoomed in and does not start at zero,
+    and a bar's length would then misstate the size of a difference.
+    """
+    for i, (x, g) in enumerate(zip(positions, groups)):
         values = 100 * g[column].dropna().to_numpy()
-        ax.scatter(np.full(len(values), x + offset), values, color=color, s=22, zorder=3, edgecolor="white", linewidth=0.5)
+        if not len(values):
+            continue
+        ax.hlines(values.mean(), x + offset - 0.13, x + offset + 0.13, color=color, linewidth=2, zorder=2)
+        ax.scatter(
+            np.full(len(values), x + offset), values, color=color, marker=marker, s=34, zorder=3,
+            edgecolor="white", linewidth=0.8, label=label if i == 0 else None,
+        )
+
+
+def _accuracy_limits(runs, columns) -> tuple[float, float]:
+    low = 100 * runs[columns].min().min()
+    return max(45.0, np.floor(low - 1.5)), 100.4
 
 
 def figure_augmentation() -> None:
@@ -123,15 +141,17 @@ def figure_augmentation() -> None:
     groups = [runs[runs["augment"] == level] for level in levels]
     positions = np.arange(len(levels))
     has_test = runs["test_accuracy"].notna().any()
-    fig, ax = plt.subplots(figsize=(7.5, 3.8))
-    _seed_strip(ax, positions, groups, "id_val_accuracy", COLORS["id_val"], -0.38 if has_test else -0.19, SPLIT_LABELS["id_val"])
-    _seed_strip(ax, positions, groups, "val_accuracy", COLORS["val"], 0.0 if has_test else 0.19, SPLIT_LABELS["val"])
-    if has_test:
-        _seed_strip(ax, positions, groups, "test_accuracy", COLORS["test"], 0.38, SPLIT_LABELS["test"])
+    fig, ax = plt.subplots(figsize=(7.5, 3.9))
+    splits = ["id_val", "val"] + (["test"] if has_test else [])
+    offsets = np.linspace(-0.2, 0.2, len(splits))
+    for split, offset in zip(splits, offsets):
+        _seed_strip(ax, positions, groups, f"{split}_accuracy", COLORS[split], offset, SPLIT_LABELS[split], MARKERS[split])
     ax.set_xticks(positions, [AUGMENT_LABELS[level] for level in levels])
-    low = 100 * runs[["id_val_accuracy", "val_accuracy", "test_accuracy"]].min().min()
-    ax.set(ylabel="Accuracy (%)", ylim=(max(45, low - 5), 100.5), title="Effect of augmentation on ResNet-50 (bars: mean; points: seeds)")
-    ax.legend(loc="lower right")
+    ax.set_xlim(-0.6, len(levels) - 0.4)
+    ax.grid(axis="x", visible=False)
+    ax.set(ylabel="Accuracy (%)", ylim=_accuracy_limits(runs, [f"{s}_accuracy" for s in splits]))
+    ax.set_title("Effect of augmentation on ResNet-50 (points: seeds; tick: mean)", pad=26)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=len(splits), handletextpad=0.3)
     save_figure(fig, "F3_augmentation", runs[["run_id", "augment", "seed", "id_val_accuracy", "val_accuracy", "test_accuracy"]])
     print("F3 written")
 
@@ -144,24 +164,31 @@ def figure_architectures() -> None:
     column = "test_accuracy" if runs["test_accuracy"].notna().any() else "val_accuracy"
     split = column.split("_")[0]
     models = list(dict.fromkeys(runs["model"]))
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8))
+    limits = _accuracy_limits(runs, ["id_val_accuracy", column])
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9), gridspec_kw={"wspace": 0.28})
     for position, model in enumerate(models):
         group = runs[runs["model"] == model]
-        _seed_strip(axes[0], [position], [group], "id_val_accuracy", COLORS["id_val"], -0.19, SPLIT_LABELS["id_val"] if position == 0 else None)
-        _seed_strip(axes[0], [position], [group], column, COLORS[split], 0.19, SPLIT_LABELS[split] if position == 0 else None)
-        axes[1].scatter(
-            group["train_images_per_s"].mean(), 100 * group[column].mean(), s=40 + 12 * group["parameters_M"].iloc[0],
-            color=COLORS[model], label=f"{MODEL_LABELS[model]} ({group['parameters_M'].iloc[0]:.0f} M)", alpha=0.85,
+        first = position == 0
+        _seed_strip(axes[0], [position], [group], "id_val_accuracy", COLORS["id_val"], -0.15, SPLIT_LABELS["id_val"] if first else None, MARKERS["id_val"])
+        _seed_strip(axes[0], [position], [group], column, COLORS[split], 0.15, SPLIT_LABELS[split] if first else None, MARKERS[split])
+        speed, accuracy = group["train_images_per_s"].mean(), 100 * group[column].mean()
+        axes[1].scatter(speed, accuracy, s=70, color=COLORS[model], zorder=3, edgecolor="white", linewidth=0.8)
+        axes[1].annotate(
+            f"{MODEL_LABELS[model]}\n{group['parameters_M'].iloc[0]:.0f} M parameters", (speed, accuracy),
+            xytext=(0, 9), textcoords="offset points", ha="center", va="bottom", fontsize=8,
         )
-    axes[0].set_xticks(range(len(models)), [MODEL_LABELS[m] for m in models], fontsize=8)
-    low = 100 * runs[["id_val_accuracy", column]].min().min()
-    axes[0].set(ylabel="Accuracy (%)", ylim=(max(45, low - 5), 100.5), title="Accuracy by architecture (points: seeds)")
-    axes[0].legend(loc="lower right")
+    axes[0].set_xticks(range(len(models)), [MODEL_LABELS[m] for m in models])
+    axes[0].set_xlim(-0.6, len(models) - 0.4)
+    axes[0].grid(axis="x", visible=False)
+    axes[0].set(ylabel="Accuracy (%)", ylim=limits)
+    axes[0].set_title("Accuracy by architecture (points: seeds)", pad=26)
+    axes[0].legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, handletextpad=0.3)
+    speeds = runs.groupby("model")["train_images_per_s"].mean()
     axes[1].set(
         xlabel="Training speed (images / s)", ylabel=f"{SPLIT_LABELS[split]} accuracy (%)",
-        title="Accuracy against cost (marker area: parameters)",
+        xlim=(0, 1.15 * speeds.max()), ylim=limits,
     )
-    axes[1].legend(fontsize=8)
+    axes[1].set_title("Accuracy against training speed", pad=26)
     save_figure(fig, "F4_architectures", runs[["run_id", "model", "seed", "id_val_accuracy", column, "train_images_per_s", "parameters_M"]])
     print("F4 written")
 

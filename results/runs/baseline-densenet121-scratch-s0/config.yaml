@@ -1,0 +1,31 @@
+model:
+  name: densenet121
+  pretrained: false
+  image_size: 96
+  drop_rate: 0.0
+  drop_path_rate: 0.0
+  freeze_backbone: false
+data:
+  train_subset: null
+  subset_seed: 0
+augment:
+  level: none
+  hed_scale: 0.4
+  hed_shift: 0.015
+optim:
+  name: sgd
+  lr: 0.001
+  weight_decay: 0.01
+  momentum: 0.9
+  schedule: none
+  warmup_fraction: 0.05
+  grad_clip: null
+  accumulate: 1
+train:
+  epochs: 5
+  batch_size: 32
+  eval_batch_size: 512
+  amp: true
+  early_stop_patience: 5
+  log_every: 50
+seed: 0
