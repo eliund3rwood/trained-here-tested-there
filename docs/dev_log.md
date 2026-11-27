@@ -31,3 +31,18 @@ file says otherwise; entries note where Eli reviewed or decided something.
 - Eli approved the Camelyon17-WILDS project and directed the three-tier plan (P0 submission-ready core first, then P1, then P2), three seeds by default, once-per-epoch validation, and label-preserving spatial augmentation only.
 - Spatial augmentation is limited to flips and 90-degree rotations because the label refers to the central 32x32 region; a unit test enforces this.
 - Negative stain values are not clipped in `stain.py` (unlike scikit-image), so that HED conversion is exactly invertible and zero-strength jitter is the identity.
+
+## 2026-11-26 evening to 2026-11-27 early morning · Training queues and first analyses
+
+**Run**
+- P0 queue: 25 runs (final ResNet-50 and ViT-S/16 with 5 seeds, augmentation ladder, DenseNet-121, published baseline) finished in about 8 hours with no failures. The measured run times matched the E0 projection to within a few minutes.
+- P1 queue: 15 runs (ViT ablation, baseline with stain jitter) finished in about 3.7 hours with no failures.
+- `scripts/simple_baselines.py`, `make_tables.py`, `make_figures.py` and `make_analysis.py` were run for the first time against real results. The test hospital stayed locked throughout.
+
+**Problems found and fixed**
+6. *The colour-only baseline produced `divide by zero in log` warnings.* `LogisticRegression.predict_log_proba` returns minus infinity where a probability rounds to zero, which would corrupt the log-loss metric. Fix: pass the decision function as two-class logits `[0, score]`, whose softmax is the same probability but finite.
+7. *The Grad-CAM analysis overflowed GPU memory into system RAM.* After ten minutes it had not finished; the process held 11.4 GB of dedicated GPU memory and 10.7 GB of shared (system) memory, which the Windows driver uses silently instead of raising an out-of-memory error. Cause: Grad-CAM ran the whole ResNet-50 with autograd on batches of 250 images at 224 px, storing every layer's activations, although only the gradient at the last feature map is needed. Fix: the backbone runs under `no_grad` and only the classification head is differentiated; the analysis script also caps its GPU memory with `limit_gpu_memory()`, as the training queue already did, so an overflow now fails fast. The full analysis then took 2.9 minutes.
+8. *The first saliency results looked wrong, and two separate causes were found.*
+   - Grad-CAM maps lit up patch corners, and the share of saliency in the labelled centre (0.08) was below that of a uniform map (0.11). A diagnostic showed this is not a code bug: a blank grey image also produces a structured map, because ResNet-50's last feature map is only 7x7 and border padding shapes it. Grad-CAM is therefore reported with this grey-image control and is not relied on alone.
+   - The occlusion test measured the change in tumor *probability*. For a confident model the probability sits near 0.99 and barely moves when evidence is removed, so the naive model looked insensitive to everything. Fix: occlusion is measured on the tumor log-odds (logit margin), as a 3x3 map that also works for the ViT. Hiding the centre then cut the robust ResNet-50's margin by 6.4 against 5.0 for an off-centre block.
+   - The six example patches in the figure were the first six rows of the sample, which all came from one difficult slide and were mostly misclassified. They are now one patch from each of six slides.
