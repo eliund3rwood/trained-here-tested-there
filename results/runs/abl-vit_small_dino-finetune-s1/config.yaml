@@ -1,0 +1,31 @@
+model:
+  name: vit_small_dino
+  pretrained: true
+  image_size: 224
+  drop_rate: 0.1
+  drop_path_rate: 0.1
+  freeze_backbone: false
+data:
+  train_subset: null
+  subset_seed: 0
+augment:
+  level: geom
+  hed_scale: 0.4
+  hed_shift: 0.015
+optim:
+  name: adamw
+  lr: 3.0e-05
+  weight_decay: 0.01
+  momentum: 0.9
+  schedule: warmup_cosine
+  warmup_fraction: 0.05
+  grad_clip: 1.0
+  accumulate: 1
+train:
+  epochs: 2
+  batch_size: 128
+  eval_batch_size: 512
+  amp: true
+  early_stop_patience: 2
+  log_every: 50
+seed: 1

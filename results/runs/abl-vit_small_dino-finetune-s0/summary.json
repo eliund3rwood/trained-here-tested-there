@@ -1,0 +1,111 @@
+{
+  "best_epoch": 1,
+  "config": {
+    "augment": {
+      "hed_scale": 0.4,
+      "hed_shift": 0.015,
+      "level": "geom"
+    },
+    "data": {
+      "subset_seed": 0,
+      "train_subset": null
+    },
+    "model": {
+      "drop_path_rate": 0.1,
+      "drop_rate": 0.1,
+      "freeze_backbone": false,
+      "image_size": 224,
+      "name": "vit_small_dino",
+      "pretrained": true
+    },
+    "optim": {
+      "accumulate": 1,
+      "grad_clip": 1.0,
+      "lr": 3e-05,
+      "momentum": 0.9,
+      "name": "adamw",
+      "schedule": "warmup_cosine",
+      "warmup_fraction": 0.05,
+      "weight_decay": 0.01
+    },
+    "seed": 0,
+    "train": {
+      "amp": true,
+      "batch_size": 128,
+      "early_stop_patience": 2,
+      "epochs": 2,
+      "eval_batch_size": 512,
+      "log_every": 50
+    }
+  },
+  "device": "NVIDIA GeForce RTX 5070",
+  "epochs_run": 2,
+  "eval_seconds": 39.2,
+  "git_commit": "0693689bff0c1090da325dd43a1ffdd4745f2d0b",
+  "history": [
+    {
+      "epoch": 1,
+      "id_val_accuracy": 0.9900178784266984,
+      "id_val_auroc": 0.999293420698338,
+      "id_val_ece": 0.0021145454609607416,
+      "id_val_nll": 0.02991847413800208,
+      "id_val_sensitivity": 0.9891016377649325,
+      "id_val_specificity": 0.9909155261915998,
+      "seconds": 276.5,
+      "val_accuracy": 0.9340476736190695,
+      "val_auroc": 0.9866214903768794,
+      "val_ece": 0.02740664705784484,
+      "val_nll": 0.1733483361289527,
+      "val_sensitivity": 0.9553632821453129,
+      "val_specificity": 0.912732065092826
+    },
+    {
+      "epoch": 2,
+      "id_val_accuracy": 0.9936233611442193,
+      "id_val_auroc": 0.9996843472553355,
+      "id_val_ece": 0.0027322398718640836,
+      "id_val_nll": 0.020475910837461687,
+      "id_val_sensitivity": 0.9919315992292871,
+      "id_val_specificity": 0.9952807928268051,
+      "seconds": 276.2,
+      "val_accuracy": 0.9302945221178088,
+      "val_auroc": 0.9800044622573431,
+      "val_ece": 0.03921965719196174,
+      "val_nll": 0.22423995433828492,
+      "val_sensitivity": 0.9166284666513866,
+      "val_specificity": 0.943960577584231
+    }
+  ],
+  "metrics": {
+    "id_val": {
+      "accuracy": 0.9900178784266984,
+      "auroc": 0.999293420698338,
+      "ece": 0.0021145454609607416,
+      "n": 33560,
+      "nll": 0.02991847413800208,
+      "sensitivity": 0.9891016377649325,
+      "specificity": 0.9909155261915998
+    },
+    "val": {
+      "accuracy": 0.9340476736190695,
+      "auroc": 0.9866214903768794,
+      "ece": 0.02740664705784484,
+      "n": 34904,
+      "nll": 0.1733483361289527,
+      "sensitivity": 0.9553632821453129,
+      "specificity": 0.912732065092826
+    }
+  },
+  "model_timm_name": "vit_small_patch16_224.dino",
+  "parameters": 21666434,
+  "peak_vram_gb": 4.42,
+  "run_id": "abl-vit_small_dino-finetune-s0",
+  "selection": "val_accuracy",
+  "stopped_early": false,
+  "train_images_per_epoch": 302336,
+  "train_images_per_s": 1094.0,
+  "train_patches": 302436,
+  "train_seconds": 552.7,
+  "trainable_parameters": 21666434,
+  "wall_seconds": 592.6
+}
