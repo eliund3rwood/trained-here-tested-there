@@ -164,12 +164,35 @@ def table_architectures() -> None:
     print(f"T4\n{table.to_string(index=False)}\n")
 
 
+def table_ablation() -> None:
+    """T5: 2x2 ablation on ViT-S/16, initial checkpoint x frozen or fine-tuned backbone."""
+    parts = []
+    for family, mode in (("ablation_finetune", "Full fine-tune"), ("ablation_probe", "Frozen backbone (linear probe)")):
+        runs = load_family(family)
+        if not runs.empty:
+            parts.append(runs.assign(training=mode))
+    if not parts:
+        return
+    runs = pd.concat(parts, ignore_index=True)
+    table = summarise(runs, ["model", "training"], {**ACCURACY_COLUMNS, "val_auroc": "Unseen (val) AUROC (%)"})
+    table["model"] = table["model"].map(MODEL_LABELS)
+    table = table.rename(columns={"model": "Checkpoint", "training": "Training"})
+    save_table(table, "T5_ablation")
+    runs.drop(columns=["family"]).to_csv(RUNS_DIR.parent / "tables" / "T5_ablation_runs.csv", index=False)
+    print(f"T5\n{table.to_string(index=False)}\n")
+
+
 def table_baselines() -> None:
     runs = load_family("baseline")
     if runs.empty:
         return
     ours = summarise(runs, ["model"], ACCURACY_COLUMNS)
     ours["model"] = "DenseNet-121 from scratch, published config (this repository)"
+    hed = load_family("baseline_hed")
+    if not hed.empty:
+        hed = summarise(hed, ["model"], ACCURACY_COLUMNS)
+        hed["model"] = "Same, + flips, rotations and HED stain jitter (this repository)"
+        ours = pd.concat([ours, hed], ignore_index=True)
     published = {"model": "Published: ERM, DenseNet-121 from scratch (Koh et al., 2021)", "seeds": 10}
     published.update(
         {
@@ -200,6 +223,7 @@ def main() -> int:
     table_hyperparameters()
     table_augmentation()
     table_architectures()
+    table_ablation()
     table_baselines()
     return 0
 

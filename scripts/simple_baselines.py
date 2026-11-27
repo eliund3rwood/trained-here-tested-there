@@ -62,8 +62,11 @@ def main() -> int:
         constant_logits = np.zeros((len(split), 2), dtype=np.float32)
         constant_logits[:, majority] = 1.0
         report["constant"][name] = classification_metrics(constant_logits, split.labels)
-        log_prob = classifier.predict_log_proba(colour_features(split, device))
-        report["colour_logistic_regression"][name] = classification_metrics(log_prob, split.labels)
+        # Two-class logits [0, score]: softmax of these equals the model's probabilities,
+        # without the -inf that predict_log_proba returns for probabilities that round to 0.
+        score = classifier.decision_function(colour_features(split, device))
+        logits = np.stack([np.zeros_like(score), score], axis=1)
+        report["colour_logistic_regression"][name] = classification_metrics(logits, split.labels)
         print(
             f"{name:<7} constant acc {report['constant'][name]['accuracy']:.4f}   "
             f"colour-only acc {report['colour_logistic_regression'][name]['accuracy']:.4f}  "

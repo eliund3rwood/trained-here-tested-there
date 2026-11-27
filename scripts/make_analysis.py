@@ -11,7 +11,7 @@ Outputs (results/tables and results/figures):
     T6c        confusion counts and agreement of errors across seeds
     T6d / F6c  error rate against stain distance from the training hospitals
     F6d        most confident failures
-    T8  / F8   Grad-CAM: centre-mass and centre-occlusion checks, example overlays
+    T8  / F8   Grad-CAM and block occlusion: centre checks, grey-image control, example maps
 
 Usage:
     python scripts/make_analysis.py
@@ -34,7 +34,7 @@ from hospitalshift.data import Camelyon17, is_test_unlocked
 from hospitalshift.evaluate import load_trained
 from hospitalshift.plotting import COLORS, SPLIT_LABELS, apply_style, save_figure, save_table
 from hospitalshift.train import to_float
-from hospitalshift.utils import RUNS_DIR
+from hospitalshift.utils import RUNS_DIR, limit_gpu_memory
 
 MODELS = {
     "ResNet-50, no augmentation (naive)": "resnet50-none",
@@ -175,46 +175,70 @@ def failure_gallery(dataset: Camelyon17, unseen: str, k: int = 8) -> None:
     save_figure(fig, f"F6d_confident_failures_{unseen}")
 
 
+def _block_map(drops: np.ndarray) -> np.ndarray:
+    """A 3x3 occlusion map scaled to [0, 1] and expanded to 96x96 pixels for display."""
+    scaled = np.clip(drops, 0, None)
+    scaled = scaled / max(scaled.max(), 1e-8)
+    return np.kron(scaled, np.ones((32, 32)))
+
+
 def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.device, n: int = 1500) -> None:
-    cnn_models = {label: prefix for label, prefix in MODELS.items() if "ResNet" in label}
+    """Grad-CAM (CNNs) and block occlusion (all models) on tumor patches.
+
+    Occlusion is measured on the tumor margin (log-odds). A grey-image control
+    shows how much structure Grad-CAM produces with no tissue at all.
+    """
     rng = np.random.default_rng(0)
     records, examples = [], {}
+    grey = torch.full((16, 3, 96, 96), 0.75, device=device)
     for split_name in splits:
         split = dataset.load(split_name)
-        tumor_positions = np.sort(rng.choice(np.flatnonzero(split.labels == 1), size=n, replace=False))
+        tumor_positions = rng.choice(np.flatnonzero(split.labels == 1), size=n, replace=False)
+        # Display examples: one tumor patch from each of six different slides.
+        slides = dataset.meta["slide"].to_numpy()[split.rows[tumor_positions]]
+        shown = [tumor_positions[np.flatnonzero(slides == s)[0]] for s in sorted(set(slides))[:6]]
         images_u8 = torch.from_numpy(split.images[tumor_positions])
-        for label, prefix in cnn_models.items():
+        shown_x = to_float(torch.from_numpy(split.images[shown]), device)
+        for label, prefix in MODELS.items():
             for seed in SEEDS:
                 run_id = f"{prefix}-s{seed}"
                 if not (RUNS_DIR / run_id / "summary.json").exists():
                     continue
                 model, _ = load_trained(run_id, device)
-                mass, centre_drop, off_drop, prob = [], [], [], []
+                is_cnn = model.spec.family == "cnn"
+                mass, centre_drop, off_drop, margin = [], [], [], []
                 for start in range(0, n, 250):
                     x = to_float(images_u8[start : start + 250], device)
-                    cam = saliency.grad_cam(model, x)
-                    mass.append(saliency.centre_mass(cam).cpu())
+                    if is_cnn:
+                        mass.append(saliency.centre_mass(saliency.grad_cam(model, x)).cpu())
                     c, o = saliency.occlusion_drops(model, x)
                     centre_drop.append(c.cpu())
                     off_drop.append(o.cpu())
-                    prob.append(saliency.tumor_probability(model, x).cpu())
-                    if seed == 0 and start == 0:
-                        examples[(split_name, label)] = (cam[:6].cpu().numpy(), prob[-1][:6].numpy())
+                    margin.append(saliency.tumor_margin(model, x).cpu())
+                centre, off = torch.cat(centre_drop), torch.cat(off_drop)
                 records.append(
                     {
                         "model": label,
                         "split": split_name,
                         "seed": seed,
                         "tumor_patches": n,
-                        "centre_mass": float(torch.cat(mass).mean()),
-                        "centre_occlusion_drop": float(torch.cat(centre_drop).mean()),
-                        "off_centre_occlusion_drop": float(torch.cat(off_drop).mean()),
-                        "mean_tumor_probability": float(torch.cat(prob).mean()),
+                        "gradcam_centre_mass": float(torch.cat(mass).mean()) if is_cnn else np.nan,
+                        "gradcam_centre_mass_grey_image": float(saliency.centre_mass(saliency.grad_cam(model, grey)).mean()) if is_cnn else np.nan,
+                        "mean_tumor_margin": float(torch.cat(margin).mean()),
+                        "centre_occlusion_drop": float(centre.mean()),
+                        "off_centre_occlusion_drop": float(off.mean()),
+                        "centre_to_off_centre_ratio": float(centre.mean() / off.mean()),
+                        "share_centre_most_important": float((centre > off).float().mean()),
                     }
                 )
+                if seed == 0:
+                    examples[(split_name, label, "occlusion")] = saliency.occlusion_map(model, shown_x).cpu().numpy()
+                    examples[(split_name, label, "probability")] = saliency.tumor_probability(model, shown_x).cpu().numpy()
+                    if is_cnn:
+                        examples[(split_name, label, "gradcam")] = saliency.grad_cam(model, shown_x).cpu().numpy()
                 del model
                 torch.cuda.empty_cache()
-        examples[(split_name, "images")] = split.images[tumor_positions[:6]]
+        examples[(split_name, "images")] = split.images[shown]
 
     table = pd.DataFrame(records)
     save_table(table, "T8_saliency_runs")
@@ -223,27 +247,34 @@ def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.devi
     save_table(summary, "T8_saliency")
 
     unseen = splits[-1]
-    labels = list(cnn_models)
-    fig, axes = plt.subplots(len(labels) + 1, 6, figsize=(6 * 1.5, (len(labels) + 1) * 1.6))
+    cnn = [label for label in MODELS if "ResNet" in label]
+    rows = [("Tumor patch", None, None)]
+    rows += [(f"{short(label)}\nGrad-CAM", label, "gradcam") for label in cnn]
+    rows += [(f"{short(label)}\nocclusion", label, "occlusion") for label in MODELS]
     images = examples[(unseen, "images")]
-    for c in range(6):
-        axes[0, c].imshow(images[c])
-        axes[0, c].add_patch(plt.Rectangle((32, 32), 32, 32, fill=False, edgecolor="white", linewidth=0.8))
-        for r, label in enumerate(labels, start=1):
-            cams, probs = examples[(unseen, label)]
-            axes[r, c].imshow(saliency.overlay(images[c], cams[c]))
-            axes[r, c].set_xlabel(f"p(tumor)={probs[c]:.2f}", fontsize=7)
-    for r, name in enumerate(["Tumor patch"] + [short(label) for label in labels]):
-        axes[r, 0].set_ylabel(name, fontsize=8)
-    for ax in axes.flat:
-        ax.set_xticks([])
-        ax.set_yticks([])
+    fig, axes = plt.subplots(len(rows), len(images), figsize=(len(images) * 1.5, len(rows) * 1.55))
+    for c in range(len(images)):
+        for r, (name, label, kind) in enumerate(rows):
+            ax = axes[r, c]
+            if kind is None:
+                ax.imshow(images[c])
+                ax.add_patch(plt.Rectangle((32, 32), 32, 32, fill=False, edgecolor="white", linewidth=0.8))
+            else:
+                values = examples[(unseen, label, kind)][c]
+                ax.imshow(saliency.overlay(images[c], values if kind == "gradcam" else _block_map(values)))
+                if kind == "occlusion":
+                    ax.set_xlabel(f"p(tumor)={examples[(unseen, label, 'probability')][c]:.2f}", fontsize=6)
+            ax.set_xticks([])
+            ax.set_yticks([])
+            if c == 0:
+                ax.set_ylabel(name, fontsize=7)
     fig.suptitle(
-        f"Grad-CAM on tumor patches from the {SPLIT_LABELS[unseen].lower()} (white box: labelled centre region)",
-        fontsize=10, fontweight="bold",
+        f"What each model responds to, on tumor patches from the {SPLIT_LABELS[unseen].lower()}\n"
+        "(white box: the labelled centre region; bright = removing this area lowers the tumor score most)",
+        fontsize=9, fontweight="bold",
     )
     fig.tight_layout()
-    save_figure(fig, f"F8_gradcam_{unseen}")
+    save_figure(fig, f"F8_saliency_{unseen}")
 
 
 def main() -> int:
@@ -252,6 +283,8 @@ def main() -> int:
         print("Analysis needs the naive and robust ResNet-50 runs; they are not complete yet.")
         return 1
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda":
+        limit_gpu_memory()
     dataset = Camelyon17()
     splits = analysis_splits()
     unseen = splits[-1]

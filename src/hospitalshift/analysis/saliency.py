@@ -10,8 +10,13 @@ labelled tumor when its central 32x32 region contains tumor. Two checks use it:
 
     centre mass       the share of saliency inside the central region
                       (a uniform map scores 1/9)
-    centre occlusion  how much the tumor probability falls when the centre is
-                      hidden, compared with hiding an off-centre block
+    centre occlusion  how much the tumor margin (log-odds) falls when the
+                      centre is hidden, compared with hiding an off-centre block
+
+Grad-CAM here works from a 7x7 feature map, and it shows structure even for a
+blank grey image (border padding shapes the last feature maps), so the direct
+occlusion test is the more trustworthy of the two. The analysis reports both,
+with the grey-image control.
 
 AI attribution: this file was generated with Claude Code (Anthropic).
 See ATTRIBUTION.md.
@@ -39,8 +44,13 @@ def grad_cam(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
     if model.spec.family != "cnn":
         raise ValueError("Grad-CAM is implemented for the CNN models only")
     model.eval()
-    with torch.enable_grad():
+    # Only the gradient with respect to the last feature maps is needed, so the
+    # backbone runs without autograd and only the head is differentiated. This
+    # keeps memory near that of plain inference.
+    with torch.no_grad():
         features = model.backbone.forward_features(model.preprocess(images))
+    features.requires_grad_(True)
+    with torch.enable_grad():
         logits = model.backbone.forward_head(features)
         margin = (logits[:, 1] - logits[:, 0]).sum()
         gradients = torch.autograd.grad(margin, features)[0]
@@ -65,22 +75,42 @@ def occlude(images: torch.Tensor, top: int, left: int, size: int = 32) -> torch.
 
 
 @torch.no_grad()
-def tumor_probability(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
+def _logits(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
     model.eval()
     with torch.autocast(images.device.type, dtype=torch.float16, enabled=images.device.type == "cuda"):
-        logits = model(images)
-    return logits.float().softmax(dim=1)[:, 1]
+        return model(images).float()
 
 
-@torch.no_grad()
+def tumor_probability(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
+    return _logits(model, images).softmax(dim=1)[:, 1]
+
+
+def tumor_margin(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
+    """Tumor logit minus normal logit (the log-odds of tumor)."""
+    logits = _logits(model, images)
+    return logits[:, 1] - logits[:, 0]
+
+
+def occlusion_map(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
+    """Fall in the tumor margin when each 32x32 block is hidden: [B, 3, 3].
+
+    Measured on the margin rather than the probability, because a confident
+    model's probability sits at 0.99 and barely moves even when its evidence
+    is removed. Works for any model, CNN or ViT.
+    """
+    base = tumor_margin(model, images)
+    drops = torch.empty(len(images), 3, 3, device=images.device)
+    for r in range(3):
+        for c in range(3):
+            drops[:, r, c] = base - tumor_margin(model, occlude(images, 32 * r, 32 * c))
+    return drops
+
+
 def occlusion_drops(model: PatchClassifier, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    """Fall in tumor probability when the centre is hidden, and the mean fall for off-centre blocks."""
-    base = tumor_probability(model, images)
-    centre_drop = base - tumor_probability(model, occlude(images, 32, 32))
-    off_drops = torch.stack(
-        [base - tumor_probability(model, occlude(images, r, c)) for r, c in OFF_CENTRE_BLOCKS]
-    )
-    return centre_drop, off_drops.mean(dim=0)
+    """Margin fall when the centre is hidden, and the mean fall over the eight off-centre blocks."""
+    drops = occlusion_map(model, images)
+    off_centre = torch.stack([drops[:, r // 32, c // 32] for r, c in OFF_CENTRE_BLOCKS])
+    return drops[:, 1, 1], off_centre.mean(dim=0)
 
 
 def overlay(image: np.ndarray, cam: np.ndarray, alpha: float = 0.45) -> np.ndarray:
