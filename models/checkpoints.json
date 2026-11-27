@@ -1,0 +1,46 @@
+{
+  "models": [
+    {
+      "key": "resnet50_naive",
+      "label": "ResNet-50, no augmentation (naive)",
+      "role": "naive",
+      "model": "resnet50",
+      "timm_name": "resnet50.a1_in1k",
+      "image_size": 224,
+      "file": "resnet50_naive.safetensors",
+      "bytes": 94289936,
+      "sha256": "3735f825849fd6ed02a67865b08245ef7a165c8dc8fec50ff677346a0ebd66d3",
+      "url": "https://github.com/eliund3rwood/trained-here-tested-there/releases/download/v1.0/resnet50_naive.safetensors",
+      "run_id": "resnet50-none-s0",
+      "validation_hospital_accuracy": 0.9280025212010085
+    },
+    {
+      "key": "resnet50_robust",
+      "label": "ResNet-50, stain augmentation (robust)",
+      "role": "robust",
+      "model": "resnet50",
+      "timm_name": "resnet50.a1_in1k",
+      "image_size": 224,
+      "file": "resnet50_robust.safetensors",
+      "bytes": 94289936,
+      "sha256": "2de702c9ad4ff426a74668ec2ed749a318ef9de84441ef67e756644845528f71",
+      "url": "https://github.com/eliund3rwood/trained-here-tested-there/releases/download/v1.0/resnet50_robust.safetensors",
+      "run_id": "resnet50-geom_hed-s0",
+      "validation_hospital_accuracy": 0.9528993811597525
+    },
+    {
+      "key": "vit_small_dino_robust",
+      "label": "ViT-S/16 DINO, stain augmentation (robust)",
+      "role": "robust",
+      "model": "vit_small_dino",
+      "timm_name": "vit_small_patch16_224.dino",
+      "image_size": 224,
+      "file": "vit_small_dino_robust.safetensors",
+      "bytes": 86679576,
+      "sha256": "6dc3ded1a16fc979c238ca9c4656be738dfa878304ebe3b260bb4cef6123926d",
+      "url": "https://github.com/eliund3rwood/trained-here-tested-there/releases/download/v1.0/vit_small_dino_robust.safetensors",
+      "run_id": "vit_small_dino-geom_hed-s0",
+      "validation_hospital_accuracy": 0.9514955305982122
+    }
+  ]
+}

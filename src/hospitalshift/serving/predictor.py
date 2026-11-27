@@ -93,7 +93,7 @@ class Predictor:
         """Scale the haematoxylin and eosin concentration of a patch (1.0 leaves it unchanged)."""
         if haematoxylin == 1.0 and eosin == 1.0:
             return patch
-        x = torch.from_numpy(patch).permute(2, 0, 1)[None].float() / 255.0
+        x = torch.from_numpy(np.array(patch)).permute(2, 0, 1)[None].float() / 255.0
         alpha = torch.tensor([[haematoxylin, eosin, 1.0]])
         out = scale_shift_stains(x, alpha, torch.zeros(1, 3))
         return (out[0].permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)

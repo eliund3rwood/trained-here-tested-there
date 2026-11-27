@@ -42,6 +42,8 @@ FIGURES = [
     ("F1_hospital_examples.png", "The same tissue types look different at each hospital."),
     ("F3_augmentation.png", "Effect of augmentation on accuracy at familiar and unseen hospitals."),
     ("F4_architectures.png", "Accuracy and cost of the three architectures."),
+    ("F10a_stain_sweep.png", "Accuracy as one stain is made weaker or stronger: only the naive model is sensitive."),
+    ("F10b_stain_transfer.png", "Share of answers that change when tissue is recoloured as another hospital."),
     ("F6b_failure_decomposition.png", "How much accuracy returns if the decision threshold is re-tuned."),
 ]
 

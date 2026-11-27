@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trained Here, Tested There · demo slides</title>
+<!-- Slides for the demo video. Open in a browser; arrow keys or space to move, F for full screen.
+     AI attribution: generated with Claude Code (Anthropic). See ATTRIBUTION.md. -->
+<style>
+  :root { --ink:#1d1d1f; --muted:#5f6368; --naive:#D55E00; --robust:#0072B2; --line:#e3e3e3; --bg:#ffffff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:#202124; font-family:"Segoe UI", system-ui, sans-serif; color:var(--ink); }
+  .deck { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  .slide { display:none; width:1600px; height:900px; background:var(--bg); padding:80px 110px; position:absolute;
+           transform-origin:center center; flex-direction:column; }
+  .slide.active { display:flex; }
+  h1 { font-size:76px; line-height:1.08; letter-spacing:-1px; }
+  h2 { font-size:52px; line-height:1.15; margin-bottom:40px; letter-spacing:-0.5px; }
+  p, li { font-size:34px; line-height:1.45; }
+  .muted { color:var(--muted); }
+  .small { font-size:24px; line-height:1.35; }
+  .centre { margin:auto 0; }
+  .counter { position:absolute; right:40px; bottom:28px; font-size:20px; color:#9aa0a6; }
+  .big { font-size:150px; font-weight:700; letter-spacing:-3px; line-height:1; }
+  .row { display:flex; gap:60px; align-items:center; }
+  .box { border:3px solid var(--line); border-radius:18px; padding:22px 24px; font-size:27px; line-height:1.3; text-align:center; white-space:nowrap; }
+  .arrow { font-size:60px; color:var(--muted); }
+  img.fig { max-width:100%; max-height:640px; object-fit:contain; align-self:center; }
+  /* bar chart */
+  .chart { display:grid; grid-template-columns:420px 1fr 110px; row-gap:14px; column-gap:22px; align-items:center; }
+  .chart .label { font-size:26px; line-height:1.2; }
+  .chart .track { height:30px; background:#f1f3f4; border-radius:6px; position:relative; }
+  .chart .bar { height:30px; border-radius:6px; }
+  .chart .val { font-size:28px; font-weight:600; text-align:right; }
+  .fam { background:#b8c0c8; }
+  .new-naive { background:var(--naive); }
+  .new-robust { background:var(--robust); }
+  .legend { display:flex; gap:40px; font-size:24px; margin-bottom:26px; color:var(--muted); }
+  .legend span::before { content:""; display:inline-block; width:22px; height:22px; border-radius:4px; margin-right:10px; vertical-align:-3px; background:var(--c); }
+  .stat { flex:1; border-radius:22px; padding:40px; background:#f8f9fa; }
+  .stat .num { font-size:96px; font-weight:700; line-height:1; }
+  .stat p { font-size:30px; margin-top:14px; }
+  ol li { margin-bottom:26px; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <section class="slide">
+    <div class="centre">
+      <h1>Trained Here, Tested There</h1>
+      <p style="font-size:44px;margin-top:30px">Can an AI cancer detector survive a move to a new hospital?</p>
+      <p class="muted small" style="margin-top:60px">CS372 · Introduction to Applied Machine Learning · Final project</p>
+    </div>
+  </section>
+
+  <section class="slide">
+    <h2>AI is learning to find cancer in tissue slides</h2>
+    <div class="row centre" style="justify-content:center;gap:22px">
+      <div class="box">Hospital A</div><div class="box">Hospital B</div><div class="box">Hospital C</div>
+      <div class="arrow">→</div>
+      <div class="box" style="border-color:var(--robust)">AI model<br><span class="small muted">learns what tumor looks like</span></div>
+      <div class="arrow">→</div>
+      <div class="box" style="border-color:var(--naive)">A new hospital<br><span class="small muted">does it still work?</span></div>
+    </div>
+    <p class="muted" style="margin-top:auto">Models learn from a few hospitals, then get used at others.</p>
+  </section>
+
+  <section class="slide">
+    <h2>The standard model, on a public benchmark</h2>
+    <div class="row centre" style="gap:120px;justify-content:center">
+      <div style="text-align:center"><div class="big" style="color:var(--robust)">93%</div><p>correct at the hospitals<br>it learned from</p></div>
+      <div class="arrow" style="font-size:90px">→</div>
+      <div style="text-align:center"><div class="big" style="color:var(--naive)">70%</div><p>correct at a hospital<br>it never saw</p></div>
+    </div>
+    <p class="muted small">Camelyon17-WILDS benchmark: lymph-node tissue from five Dutch hospitals (Koh et al., 2021).</p>
+  </section>
+
+  <section class="slide">
+    <h2>Same tissue, different colours</h2>
+    <img class="fig" src="../../results/figures/F1_hospital_examples.png" alt="Tissue patches from five hospitals">
+    <p class="muted small" style="margin-top:16px">Each lab uses different amounts of a purple dye and a pink dye, and each scanner sees colour differently.</p>
+  </section>
+
+  <section class="slide">
+    <h2>Tested at a hospital locked away until the end</h2>
+    <div class="legend">
+      <span style="--c:#b8c0c8">Hospitals it learned from</span>
+      <span style="--c:var(--naive)">New hospital, trained the ordinary way</span>
+      <span style="--c:var(--robust)">New hospital, trained with stain variation</span>
+    </div>
+    <div class="chart" id="chart"></div>
+    <p class="muted small" style="margin-top:auto">New hospital: 85,054 patches, evaluated once after every design decision was frozen. Averages over 3–10 training runs.</p>
+  </section>
+
+  <section class="slide">
+    <h2>Is colour really the problem?</h2>
+    <div class="row" style="align-items:stretch">
+      <div class="stat">
+        <p class="small muted">Recolour tissue from one training hospital to look like another</p>
+        <div class="num" style="color:var(--naive);margin-top:18px">27%</div>
+        <p>of the ordinary model's answers change</p>
+        <div class="num" style="color:var(--robust);margin-top:28px">&lt; 2%</div>
+        <p>of the stain-trained models' answers change</p>
+      </div>
+      <div class="stat">
+        <p class="small muted">Make the pink stain half as strong</p>
+        <div class="num" style="color:var(--naive);margin-top:18px">99% → 78%</div>
+        <p>ordinary model's accuracy</p>
+        <div class="num" style="color:var(--robust);margin-top:28px">99% → 99%</div>
+        <p>stain-trained models' accuracy</p>
+      </div>
+    </div>
+    <p class="muted small" style="margin-top:auto">The tissue is identical in every case; only its colour changes.</p>
+  </section>
+
+  <section class="slide">
+    <h2>What this means for medical AI</h2>
+    <ol style="margin-left:46px">
+      <li>Always test on a hospital the model has never seen. Familiar hospitals make it look far better than it is.</li>
+      <li>Training with varied stain colours removes most of the problem: 82% → 94–96% at the new hospital.</li>
+      <li>Remaining errors cluster on a few hard slides, so testing must go on after deployment.</li>
+    </ol>
+    <p class="muted small" style="margin-top:auto">Research demonstration only. Not a medical device and not for diagnosis.</p>
+  </section>
+
+</div>
+<div class="counter" id="counter"></div>
+<script>
+  const rows = [
+    ["Published model", 93.2, 70.3, "new-naive"],
+    ["Ordinary training (ResNet-50)", 99.3, 82.0, "new-naive"],
+    ["Published model + stain variation", 97.1, 93.8, "new-robust"],
+    ["ResNet-50 + stain variation", 98.9, 93.6, "new-robust"],
+    ["Best model: ViT + stain variation", 99.2, 96.3, "new-robust"],
+  ];
+  const chart = document.getElementById("chart");
+  for (const [label, familiar, unseen, cls] of rows) {
+    chart.insertAdjacentHTML("beforeend",
+      `<div class="label">${label}</div><div class="track"><div class="bar fam" style="width:${familiar}%"></div></div><div class="val muted">${Math.round(familiar)}%</div>` +
+      `<div></div><div class="track"><div class="bar ${cls}" style="width:${unseen}%"></div></div><div class="val">${Math.round(unseen)}%</div>`);
+  }
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  function fit() {
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    slides.forEach(el => el.style.transform = `scale(${s})`);
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle("active", k === i));
+    document.getElementById("counter").textContent = `${i + 1} / ${slides.length}`;
+  }
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) show(i - 1);
+    if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  });
+  document.addEventListener("click", () => show(i + 1));
+  window.addEventListener("resize", fit);
+  fit(); show((parseInt(location.hash.slice(1), 10) || 1) - 1);  // #3 opens slide 3
+</script>
+</body>
+</html>

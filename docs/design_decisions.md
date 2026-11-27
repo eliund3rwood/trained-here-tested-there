@@ -107,3 +107,36 @@ error measures whether confidence can be trusted at a new hospital.
 Results on this benchmark vary strongly between seeds, and the test hospital
 has only 10 slides, so patch-level confidence intervals would be far too
 narrow.
+
+## Analysis and the web app
+
+**Occlusion maps instead of Grad-CAM.**
+Grad-CAM was implemented first and failed a control: a blank grey image produces a structured map,
+because ResNet-50's last feature map is only 7x7 for a 224 px input and border padding shapes it,
+and it cannot be applied as-is to a ViT. Occlusion (hide one of nine 32x32 blocks, measure the drop
+in the tumor log-odds) works identically for every architecture and its numbers mean something
+directly. The cost is nine extra forward passes per patch, about 1.1 s for three models on a CPU,
+which is acceptable for an interactive demo (`results/tables/T8_saliency.csv`).
+
+**Log-odds rather than probability for occlusion.**
+A confident model's probability sits near 0.99 and hardly moves when evidence is removed, which
+made the naive model look insensitive to everything. The log-odds does not saturate.
+
+**Counterfactuals edit colour only, hospital to hospital.**
+To test whether predictions depend on stain colour, the interventions change colour and nothing
+else, so any change in a prediction is caused by colour. Stain transfer maps a hospital's stain
+profile onto another's instead of standardising each patch, because per-patch standardisation would
+also erase colour differences that are part of the label signal (tumor holds more haematoxylin).
+Recolouring a hospital as itself is the identity and serves as the control.
+
+**Ensemble from stored predictions, with same-architecture controls.**
+The ensemble averages probabilities from predictions already saved by the frozen runs, so it costs
+no training. A two-seed ensemble of one architecture is included as a control, because averaging any
+two models usually helps; without it, a gain from mixing architectures could not be told apart from
+a gain from averaging (`results/tables/T9_ensemble.csv`).
+
+**The app compares a naive model with robust ones.**
+Its purpose is to show the problem and the remedy side by side on the same patch. It uses seed 0 of
+the frozen naive ResNet-50, the stain-augmented ResNet-50 and the stain-augmented ViT-S/16, and the
+stain sliders use the same HED operation as training and the counterfactual analysis
+(`src/hospitalshift/stain.py`), so what a viewer sees matches what was measured.

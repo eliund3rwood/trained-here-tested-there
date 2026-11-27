@@ -13,8 +13,8 @@ Python 3.11 to 3.13 is supported.
 ## 1. Create the environment
 
 ```
-git clone <repository-url>
-cd <repository-folder>
+git clone https://github.com/eliund3rwood/trained-here-tested-there.git
+cd trained-here-tested-there
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install --upgrade pip
@@ -140,3 +140,4 @@ python -m jupyter lab notebooks
 | `PermissionError: The test hospital is locked` | Expected before `configs/FREEZE.json` exists. See step 4. |
 | A notebook cannot import `hospitalshift` | Jupyter picked a kernel from another Python installation. Start it with `python -m jupyter lab` from the activated environment and choose the kernel that belongs to `.venv`. |
 | `models/download_checkpoints.py` reports a checksum mismatch | The download was interrupted. Run it again; valid files are skipped. |
+| `pip install` fails on Windows with `No such file or directory` for a file deep inside `torch\include`, then `import torch` fails with `DLL load failed` | Windows' 260-character path limit: the repository is in a deeply nested folder. Clone it to a short path such as `C:\src\`, delete `.venv`, and repeat step 1. |

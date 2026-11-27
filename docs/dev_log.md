@@ -46,3 +46,22 @@ file says otherwise; entries note where Eli reviewed or decided something.
    - Grad-CAM maps lit up patch corners, and the share of saliency in the labelled centre (0.08) was below that of a uniform map (0.11). A diagnostic showed this is not a code bug: a blank grey image also produces a structured map, because ResNet-50's last feature map is only 7x7 and border padding shapes it. Grad-CAM is therefore reported with this grey-image control and is not relied on alone.
    - The occlusion test measured the change in tumor *probability*. For a confident model the probability sits near 0.99 and barely moves when evidence is removed, so the naive model looked insensitive to everything. Fix: occlusion is measured on the tumor log-odds (logit margin), as a 3x3 map that also works for the ViT. Hiding the centre then cut the robust ResNet-50's margin by 6.4 against 5.0 for an off-centre block.
    - The six example patches in the figure were the first six rows of the sample, which all came from one difficult slide and were mostly misclassified. They are now one patch from each of six slides.
+
+## 2026-11-27 · Freeze, test evaluation, ensemble and stain counterfactuals
+
+**Run**
+- Eli approved gate G2. `scripts/freeze.py` recorded commit `de69521` and 60 run ids in `configs/FREEZE.json`; the test hospital was then evaluated once for every frozen run (`python -m hospitalshift.evaluate --frozen --split test`), with no failures. No training or evaluation configuration has changed since.
+- New analyses, all after the freeze and none feeding back into training: `src/hospitalshift/analysis/ensemble.py` with `scripts/make_ensemble.py` (from stored predictions), and `src/hospitalshift/analysis/counterfactual.py` with `scripts/make_counterfactual.py` (inference only, 4,000-patch samples).
+
+**Problems found and fixed**
+9. *The first design of the stain-transfer counterfactual would have changed the label signal.* It standardised each patch's stain statistics against the patch's own mean and spread, then mapped them onto a target hospital. That erases real differences between patches of one hospital: tumor patches carry more haematoxylin than normal ones, so equalising every patch removes part of what the models should use. Found while reviewing the design before running it. Fix: a hospital-to-hospital map, h' = target_mean + (h − source_mean) · target_std / source_std, where the source statistics are those of the patch's *hospital*, measured on training patches. Two unit tests check that transfer to the same profile is the identity and that tissue statistics move toward the target.
+10. *A planned implementation would not have fitted on the GPU.* Holding all 27 edited versions of the 4,000-patch samples as float32 tensors on the GPU needs about 12 GB. Fix: edited images are stored as uint8 on the CPU and moved to the GPU one batch of 500 at a time.
+11. *The first control was not clean.* The plan used "recolour the familiar-hospital sample as hospital 0" as a control, but that sample mixes hospitals 0, 3 and 4, so the hospital 3 and 4 patches were genuinely recoloured. Fix: results are broken down by source hospital into a source × target matrix (T10b). Its diagonal, a hospital recoloured as itself, is exactly zero changed answers, which is the control.
+12. *The web app still showed Grad-CAM*, which the analysis had found unreliable (structured maps on a blank image). It now shows 3x3 occlusion maps on the tumor log-odds for every model, including the ViT, which Grad-CAM could not handle. CPU inference for three models with maps takes about 1.1 s per patch. A NumPy "non-writable array" warning in the predictor was fixed at the same time.
+13. *Figure layout.* Titles overlapped plot labels in F6b, F9, F10a and F10b, and F9's tick labels collided; all were fixed and each figure was re-inspected.
+
+## 2026-11-27 (later) · Repository, release and documentation
+
+- Created the private GitHub repository at Eli's request and pushed the local history. The three app models were published as files on release `v1.0`; downloading them back and checking SHA256 matched for all three.
+- A clean clone installed into a fresh CPU-only environment failed with a missing PyTorch header file: Windows' 260-character path limit, because the clone sat in a deeply nested folder. Installing into a short path worked. SETUP.md now has a troubleshooting entry for this.
+- README, results write-up, model cards, attribution, evidence registry, the results notebook, video scripts and slides were written from the stored results.
