@@ -237,10 +237,10 @@ def main() -> int:
         ax.set_yticks(range(3), [f"hospital {h}" for h in (0, 3, 4)], fontsize=8)
         ax.set_title(short_label(label), fontsize=9)
         ax.grid(False)
-        ax.set_xlabel("recoloured as")
+        ax.set_xlabel("recolored as")
     axes[0].set_ylabel("patch from")
-    fig.suptitle("Answers changed (%) when familiar-hospital tissue is recoloured as another hospital\n"
-                 "(diagonal: recoloured as its own hospital, the no-change control; mean of 3 seeds)",
+    fig.suptitle("Answers changed (%) when familiar-hospital tissue is recolored as another hospital\n"
+                 "(diagonal: recolored as its own hospital, the no-change control; mean of 3 seeds)",
                  fontsize=10, fontweight="bold", y=1.13)
     save_figure(fig, "F10b_stain_transfer", matrix)
 

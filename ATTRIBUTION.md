@@ -2,13 +2,43 @@
 
 ## AI development tools
 
-This project was built with **Claude Code** (Anthropic), an agentic coding assistant, as
-permitted by the course policy. This section describes what the tool generated, how the work was
-directed and checked, and what had to be debugged or reworked. A dated, factual record is in
-[`docs/dev_log.md`](docs/dev_log.md); the order of experiments and the decision taken after each is
-in [`docs/experiment_log.md`](docs/experiment_log.md).
+The author led this project. **Claude Code** (Anthropic), an agentic coding assistant, was used as
+the coding agent, working under the author's direction, as permitted by the course policy. The
+author chose the project, set the plan's priorities, approved each stage before it went ahead, and
+decided what was built; Claude Code wrote the code and documents, ran the experiments, and found and
+fixed the development problems listed below. This section describes what the tool generated, how
+the work was directed and checked, and what had to be debugged or reworked.
 
-### What was AI-generated
+### What the author did (project lead)
+
+Nothing is listed that did not happen.
+
+- Chose this project from a comparison of four candidate projects (domain shift in pathology,
+  camera-trap species, land-cover segmentation, corruption robustness) prepared with Claude Code.
+- Rejected the first project plan and set the priorities of the revised one: a submission-ready
+  core first, then optional extensions; three seeds by default and five for headline comparisons;
+  validation once per epoch; spatial augmentation that preserves the labeled center region;
+  reproducing the published baseline treated as a check rather than a gate; conservative wording of
+  conclusions (no claims that one checkpoint's pretraining objective is better, that saliency proves
+  localization, or that stain explains the whole shift); and no changes to the machine's security
+  settings.
+- Approved the measured benchmark and the projected training queue before any training run
+  started (gate G1).
+- Reviewed the validation-hospital results and approved freezing the recipe and unlocking the test
+  hospital (gate G2, 2026-11-27), with no configuration changes.
+- Decided what was built and released: asked for the GitHub repository and the model-weight
+  release, and delegated the choice of the final 15 Machine Learning claims to Claude Code.
+- Instructed Claude Code to prepare slides and scripts for both videos, so the videos could be
+  recorded from them, then directed their revisions and pointed out each problem in them for
+  Claude Code to fix: British spellings on the slides and in the figures they show, a
+  cluttered pipeline diagram (walkthrough slide 3), script cues that did not make clear when to
+  switch between slides and code or what to read at each point, and a closing script (slide 13)
+  that was hard to read aloud.
+- Asked for every video timestamp that directs graders to be checked against the final
+  recordings; Claude Code found they had drifted and corrected them.
+- Narrated and recorded both videos, and submits the project. These were not done by Claude Code.
+
+### What Claude Code generated (coding agent)
 
 The source code in this repository was written by Claude Code. Every generated source file carries
 a one-line attribution in its module docstring (notebooks in their first cell). That covers:
@@ -25,35 +55,15 @@ a one-line attribution in its module docstring (notebooks in their first cell). 
 | Notebooks | `notebooks/*.ipynb` |
 
 Claude Code also drafted the experiment plan, all documentation (this file, the README, SETUP,
-`docs/`, `models/README.md`), the scripts and slides for the two videos, and notes for the
-reflection in the self-assessment. It ran the experiments on the author's workstation (one RTX
-5070), and it chose the 15 Machine Learning claims in the self-assessment at the author's request.
-
-### What the author did
-
-Recorded from the review gates in the development log. Nothing is listed that did not happen.
-
-- Chose this project from a comparison of four candidate projects (domain shift in pathology,
-  camera-trap species, land-cover segmentation, corruption robustness) prepared with Claude Code.
-- Rejected the first project plan and set the priorities of the revised one: a submission-ready
-  core first, then optional extensions; three seeds by default and five for headline comparisons;
-  validation once per epoch; spatial augmentation that preserves the labelled centre region;
-  reproducing the published baseline treated as a check rather than a gate; conservative wording of
-  conclusions (no claims that one checkpoint's pretraining objective is better, that saliency proves
-  localisation, or that stain explains the whole shift); and no changes to the machine's security
-  settings.
-- Reviewed the measured benchmark and the projected training queue before training started (gate
-  G1).
-- Reviewed the validation-hospital results and approved freezing the recipe and unlocking the test
-  hospital (gate G2, 2026-11-27), with no configuration changes.
-- Asked for the GitHub repository and the model-weight release, and delegated the choice of the
-  final 15 Machine Learning claims to Claude Code.
-- Narrates and records the two videos and submits the project; these are not done by Claude Code.
+`docs/`, `models/README.md`), the first versions of the scripts and slides for the two videos
+(revised at the author's direction, above), and notes for the reflection in the self-assessment.
+It ran the experiments on the author's workstation (one RTX 5070), stitched and compressed the
+author's video recordings, and chose the 15 Machine Learning claims in the self-assessment at the
+author's request.
 
 ### What had to be debugged, fixed or reworked
 
-These are the substantive problems, from the development log. Each was found by a measurement or a
-visual check, not by the code failing.
+These are the substantive development problems. Claude Code found and fixed each one; each was found by a measurement or a visual check, not by the code failing.
 
 1. **CNN training ran seven times too slowly (89 images/s).** Removing the `channels_last` memory
    layout, the first suspect, changed nothing. A bare ResNet-50 on random tensors trained at 647

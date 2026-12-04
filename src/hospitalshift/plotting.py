@@ -49,7 +49,7 @@ MODEL_LABELS = {
 AUGMENT_LABELS = {
     "none": "None",
     "geom": "Flips + rotations",
-    "geom_color": "+ colour jitter",
+    "geom_color": "+ color jitter",
     "geom_hed": "+ HED stain jitter",
 }
 

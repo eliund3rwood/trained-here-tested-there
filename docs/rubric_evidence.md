@@ -2,14 +2,14 @@
 
 Where to find the evidence for each rubric item claimed in the self-assessment. Paths are relative
 to the repository root; line ranges refer to the submitted commit. "Results §n" means section n of
-[docs/results.md](results.md). Video timestamps refer to the scripts in [docs/video/](video/).
+[docs/results.md](results.md). Video timestamps refer to the final recordings in [videos/](../videos/).
 
 ## Machine Learning: the 15 claims (109 raw points; the category is capped at 73)
 
 | # | Rubric item | Pts | Evidence |
 |---|---|---|---|
 | 1 | Completed project individually without a partner | 10 | README "Individual Contributions"; single-author git history |
-| 2 | Deployed model as functional web application with user interface | 10 | `app.py`; `src/hospitalshift/serving/ui.py` lines 80–155 (Gradio UI: example gallery, upload, stain sliders, per-model probabilities, occlusion overlays, results tab); `src/hospitalshift/serving/predictor.py` lines 73–115; weights via `models/download_checkpoints.py` from release v1.0; README Quick Start; demo video 1:15–2:45 |
+| 2 | Deployed model as functional web application with user interface | 10 | `app.py`; `src/hospitalshift/serving/ui.py` lines 80–155 (Gradio UI: example gallery, upload, stain sliders, per-model probabilities, occlusion overlays, results tab); `src/hospitalshift/serving/predictor.py` lines 73–115; weights via `models/download_checkpoints.py` from release v1.0; README Quick Start; demo video 1:05–2:32 |
 | 3 | Processed and successfully trained on exceptionally large dataset (>100K samples for vision) | 10 | 455,954 patches downloaded, SHA256-verified and packed by `data/download_camelyon17.py` and `data/prepare_camelyon17.py`; every main run trains on all 302,436 training patches (`results/tables/T1_splits.csv`; `train_patches` in each `results/runs/*/summary.json`); split logic `src/hospitalshift/data.py` lines 40–72 |
 | 4 | Demonstrated improved performance over baseline from published research paper, with documentation | 10 | `results/tables/T1b_baselines.md`; Results §2; README Evaluation. Published ERM DenseNet-121 (Koh et al., ICML 2021, Table 5): 70.3 ± 6.4 at the test hospital. Same architecture and configuration with stain augmentation (`configs/baseline.yaml` vs `configs/baseline_hed.yaml`): 93.8 ± 0.5 (3 seeds); best model 96.3 ± 0.4 (5 seeds) |
 | 5 | Modified/Adapted a vision transformer by fine-tuning on your dataset | 7 | DINO ViT-S/16 fully fine-tuned, 5 seeds: `configs/vit.yaml`; `src/hospitalshift/models.py` lines 82–105; training loop `src/hospitalshift/train.py` lines 141–351; `results/tables/T4_architectures.md`; `results/figures/F2_training_curves.png` |
@@ -41,7 +41,7 @@ to the repository root; line ranges refer to the submitted commit. "Results §n"
 | Proper train/validation/test split with documented ratios | `data/verify_splits.py`; `results/tables/T1_splits.csv`; test lock `src/hospitalshift/data.py` lines 74–82, 125–129 |
 | Documented a design decision based on technical tradeoffs | `docs/design_decisions.md` |
 | Substantive account of AI tool use in ATTRIBUTION.md | `ATTRIBUTION.md` |
-| Walkthrough explains a pretrained architecture beyond surface level | Technical walkthrough 2:20–3:55 |
+| Walkthrough explains a pretrained architecture beyond surface level | Technical walkthrough 2:08–3:48 |
 | Reproduced quantitative results from a published paper | Our run of the published configuration: 85.1 ± 1.6 (val) and 64.2 ± 5.8 (test) against 84.9 ± 3.1 and 70.3 ± 6.4 (T1b) |
 
 ## Following Directions
@@ -65,11 +65,11 @@ to the repository root; line ranges refer to the submitted commit. "Results §n"
 | Item | Pts | Evidence |
 |---|---|---|
 | README states a single unified research question | 3 | README first paragraph |
-| Demo video communicates why the project matters | 3 | Demo 0:00–1:15 |
+| Demo video communicates why the project matters | 3 | Demo 0:00–1:05 |
 | Real-world problem connected to papers | 3 | README Evaluation references; Results §2 (Koh et al. 2021, Gao et al. 2023, Tellez et al. 2019) |
-| Walkthrough shows components working together | 2 | Walkthrough 1:20–2:20 (data flow) and 7:40–8:30 (one patch through the app) |
-| Clear progression problem → approach → solution → evaluation | 2 | README; `docs/results.md` order; `docs/experiment_log.md` |
-| Design choices explicitly justified | 2 | `docs/design_decisions.md`; walkthrough 4:00–5:00 |
+| Walkthrough shows components working together | 2 | Walkthrough 1:25–2:08 (data flow) and 7:37–8:14 (one patch through the app) |
+| Clear progression problem → approach → solution → evaluation | 2 | README; `docs/results.md` order |
+| Design choices explicitly justified | 2 | `docs/design_decisions.md`; walkthrough 3:48–5:28 (augmentation and training choices) and 8:14–9:06 (design decisions and limits) |
 | Metrics directly measure the objectives | 2 | Unseen-hospital accuracy, sensitivity, ECE; Results "Metrics and why" |
 | No superfluous components | 2 | Every analysis answers part of the research question (Results §1–§10) |
 | Clean codebase, no stale files | 2 | `git ls-files`; tests pass from a fresh clone |

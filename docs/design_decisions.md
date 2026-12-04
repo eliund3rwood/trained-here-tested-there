@@ -82,7 +82,7 @@ cannot disagree about preprocessing, which is a common source of silent errors.
 **The standard NCHW memory layout is enforced.**
 Measured on this machine, convolution training on channels-last tensors was
 about seven times slower (89 against 635 images/s for ResNet-50), contrary to
-the usual expectation. See the development log for how this was found.
+the usual expectation. ATTRIBUTION.md (debugging item 1) describes how this was found.
 
 **Model selection by accuracy on the unseen validation hospital.**
 This is the official WILDS protocol. Selecting on in-distribution validation

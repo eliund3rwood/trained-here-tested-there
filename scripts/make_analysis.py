@@ -271,7 +271,7 @@ def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.devi
                 ax.set_ylabel(name, fontsize=7)
     fig.suptitle(
         f"What each model responds to, on tumor patches from the {SPLIT_LABELS[unseen].lower()}\n"
-        "(white box: the labelled centre region; bright = removing this area lowers the tumor score most)",
+        "(white box: the labeled center region; bright = removing this area lowers the tumor score most)",
         fontsize=9, fontweight="bold",
     )
     fig.tight_layout()

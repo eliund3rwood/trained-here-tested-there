@@ -2,9 +2,7 @@
 
 This document reports every experiment in the order of the research question: how much accuracy a
 tumor classifier loses at an unseen hospital, why it fails, and which training choices prevent the
-loss. Every number is copied from a file in `results/`, named at the start of each section. The
-order in which experiments were run and the decisions taken after each are in
-[experiment_log.md](experiment_log.md).
+loss. Every number is copied from a file in `results/`, named at the start of each section.
 
 **Protocol.** Training hospitals 0, 3, 4 (302,436 patches); model selection on hospital 1 (the
 *validation hospital*, 34,904 patches); final evaluation on hospital 2 (the *test hospital*, 85,054

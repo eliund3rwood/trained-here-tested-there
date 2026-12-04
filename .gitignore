@@ -20,6 +20,12 @@ results/runs/_bench-*/
 # Local logs and scratch
 logs/
 *.log
+docs/dev_log.md
+docs/experiment_log.md
+
+# Video production materials (scripts, slides, recording guide); only the final videos are submitted
+docs/video/
+videos/README.md
 
 # Submission materials that must not be public
 submission/

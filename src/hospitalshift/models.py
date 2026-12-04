@@ -67,7 +67,7 @@ class PatchClassifier(nn.Module):
         # (PyTorch 2.15 + cu132, RTX 5070, Windows) convolution training on
         # channels-last tensors was about seven times slower, and some upstream
         # operations (for example einsum in the stain jitter) return tensors in
-        # that layout without being asked to. See docs/dev_log.md.
+        # that layout without being asked to. See ATTRIBUTION.md (debugging item 1).
         return x.contiguous(memory_format=torch.contiguous_format)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

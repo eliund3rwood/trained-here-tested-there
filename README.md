@@ -39,7 +39,7 @@ For an NVIDIA GPU, install PyTorch from the CUDA index instead (see [SETUP.md](S
 also covers the full reproduction: dataset download, training, test evaluation and every analysis.
 
 Further documentation: [docs/results.md](docs/results.md) (full results and discussion),
-[docs/design_decisions.md](docs/design_decisions.md), [docs/experiment_log.md](docs/experiment_log.md),
+[docs/design_decisions.md](docs/design_decisions.md),
 [models/README.md](models/README.md) (model cards), [notebooks/](notebooks/) (data exploration and a
 results walkthrough that recomputes the headline numbers from stored predictions).
 
