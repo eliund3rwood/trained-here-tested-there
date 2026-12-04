@@ -1,4 +1,4 @@
-## Hospital stain profiles
+## Stain profiles by hospital
 
 | hospital | hematoxylin mean | eosin mean | hematoxylin spread | eosin spread |
 |---|---|---|---|---|

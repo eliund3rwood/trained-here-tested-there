@@ -1,6 +1,6 @@
 # Trained Here, Tested There: Tumor Classifiers That Survive a Change of Hospital
 
-## Project overview
+## Overview
 
 An AI model that finds cancer in tissue slides can work well at the hospitals it learned from and
 then fail at a new one, because every lab stains and scans tissue a little differently. This

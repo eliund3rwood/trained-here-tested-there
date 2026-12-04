@@ -1,4 +1,4 @@
-# Shared configuration for pretrained fine-tuning; experiment files override these defaults.
+# Default configuration for pretrained fine-tuning; experiment files override these defaults.
 model:
   name: resnet50
   pretrained: true

@@ -1,4 +1,4 @@
-# Trained models and checkpoints
+# Model weights and checkpoints
 
 The web app uses three trained models. Their weights are published as files on the repository's
 [v1.0 release](https://github.com/eliund3rwood/trained-here-tested-there/releases/tag/v1.0) and

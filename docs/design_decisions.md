@@ -1,4 +1,4 @@
-# Project design decisions
+# Design decisions and rationale
 
 Each entry states the choice, the alternatives, and the evidence or reasoning
 behind it. Measured numbers come from `results/` and are cited where used.

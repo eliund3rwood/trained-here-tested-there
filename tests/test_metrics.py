@@ -1,4 +1,4 @@
-"""Unit tests for classification and calibration metrics.
+"""Tests for classification, calibration, and evaluation metrics.
 
 AI attribution: this file was generated with Claude Code (Anthropic).
 See ATTRIBUTION.md.
