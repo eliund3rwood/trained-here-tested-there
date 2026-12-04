@@ -1,18 +1,18 @@
-"""Counterfactual stain interventions: change only the colour, measure the prediction.
+"""Counterfactual stain interventions: change only the color, measure the prediction.
 
 Each intervention edits stain appearance and nothing else: the tissue, the
 patch geometry and the label are unchanged, so any change in a model's answer
-is caused by the colour edit.
+is caused by the color edit.
 
-    stain sweep      scale haematoxylin or eosin concentration by a factor
-    stain transfer   recolour patches so their stain statistics match those of
+    stain sweep      scale hematoxylin or eosin concentration by a factor
+    stain transfer   recolor patches so their stain statistics match those of
                      a given hospital (matching each stain channel's mean and
                      spread over tissue pixels, in HED space)
-    greyscale        remove colour entirely
+    grayscale        remove color entirely
 
-Recolouring a patch as its own hospital is the identity, which serves as the
-control; recolouring it as another training hospital gives a stain profile the
-models saw in training, but on tissue they never saw in that colouring.
+Recoloring a patch as its own hospital is the identity, which serves as the
+control; recoloring it as another training hospital gives a stain profile the
+models saw in training, but on tissue they never saw in that coloring.
 
 These interventions show how sensitive predictions are to stain appearance.
 They do not show that staining is the only difference between hospitals;
@@ -30,7 +30,7 @@ import torch
 from ..data import Camelyon17
 from ..stain import hed_to_rgb, rgb_to_hed, scale_shift_stains, tissue_weight
 
-STAINS = {"haematoxylin": 0, "eosin": 1}
+STAINS = {"hematoxylin": 0, "eosin": 1}
 # Where each hospital's patches are read from when measuring its stain profile.
 # Training-hospital profiles use training patches, never the evaluation patches.
 HOSPITAL_SPLITS = {0: "train", 3: "train", 4: "train", 1: "val", 2: "test"}
@@ -77,12 +77,12 @@ def transfer_stain(
     target_mean: torch.Tensor,
     target_std: torch.Tensor,
 ) -> torch.Tensor:
-    """Recolour images from their own hospital's stain profile to a target hospital's.
+    """Recolor images from their own hospital's stain profile to a target hospital's.
 
     `source_*` are [B, 2] (the profile of each image's hospital) and `target_*`
     are [2]. The map is hospital to hospital, h' = target_mean + (h - source_mean)
     * target_std / source_std, so differences between patches of one hospital
-    (tumor patches hold more haematoxylin) are kept rather than equalised. The
+    (tumor patches hold more hematoxylin) are kept rather than equalized. The
     change is blended in by the tissue mask, so blank glass stays blank, and the
     residual (third) channel is left unchanged.
     """
@@ -103,7 +103,7 @@ def scale_stain(rgb: torch.Tensor, stain: str, factor: float) -> torch.Tensor:
     return scale_shift_stains(rgb, alpha, torch.zeros_like(alpha))
 
 
-def greyscale(rgb: torch.Tensor) -> torch.Tensor:
+def grayscale(rgb: torch.Tensor) -> torch.Tensor:
     """Luminance replicated over three channels (ITU-R BT.601 weights)."""
     weights = torch.tensor([0.299, 0.587, 0.114], device=rgb.device)[None, :, None, None]
     return (rgb * weights).sum(dim=1, keepdim=True).expand(-1, 3, -1, -1).contiguous()

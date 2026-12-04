@@ -74,7 +74,7 @@ def mean_std(values: pd.Series, scale: float = 100.0) -> str:
     return f"{scale * values.mean():.1f} ± {scale * values.std(ddof=1):.1f}"
 
 
-def summarise(runs: pd.DataFrame, by: list[str], metrics: dict[str, str]) -> pd.DataFrame:
+def summarize(runs: pd.DataFrame, by: list[str], metrics: dict[str, str]) -> pd.DataFrame:
     """Mean ± standard deviation over seeds for each group, with the number of seeds."""
     rows = []
     for key, group in runs.groupby(by, sort=False):
@@ -126,7 +126,7 @@ def table_augmentation() -> None:
     runs = runs[runs["seed"].isin([0, 1, 2])]  # the ladder is compared on three matched seeds
     order = [level for level in AUGMENT_LABELS if level in set(runs["augment"])]
     runs["augment"] = pd.Categorical(runs["augment"], categories=order, ordered=True)
-    table = summarise(
+    table = summarize(
         runs.sort_values("augment"), ["augment"], {**ACCURACY_COLUMNS, "val_auroc": "Unseen (val) AUROC (%)"}
     )
     table["augment"] = table["augment"].map(AUGMENT_LABELS)
@@ -140,7 +140,7 @@ def table_architectures() -> None:
     runs = pd.concat([load_family(f) for f in ("resnet50", "vit", "densenet")], ignore_index=True)
     if runs.empty:
         return
-    table = summarise(
+    table = summarize(
         runs,
         ["model"],
         {
@@ -174,7 +174,7 @@ def table_ablation() -> None:
     if not parts:
         return
     runs = pd.concat(parts, ignore_index=True)
-    table = summarise(runs, ["model", "training"], {**ACCURACY_COLUMNS, "val_auroc": "Unseen (val) AUROC (%)"})
+    table = summarize(runs, ["model", "training"], {**ACCURACY_COLUMNS, "val_auroc": "Unseen (val) AUROC (%)"})
     table["model"] = table["model"].map(MODEL_LABELS)
     table = table.rename(columns={"model": "Checkpoint", "training": "Training"})
     save_table(table, "T5_ablation")
@@ -186,11 +186,11 @@ def table_baselines() -> None:
     runs = load_family("baseline")
     if runs.empty:
         return
-    ours = summarise(runs, ["model"], ACCURACY_COLUMNS)
+    ours = summarize(runs, ["model"], ACCURACY_COLUMNS)
     ours["model"] = "DenseNet-121 from scratch, published config (this repository)"
     hed = load_family("baseline_hed")
     if not hed.empty:
-        hed = summarise(hed, ["model"], ACCURACY_COLUMNS)
+        hed = summarize(hed, ["model"], ACCURACY_COLUMNS)
         hed["model"] = "Same, + flips, rotations and HED stain jitter (this repository)"
         ours = pd.concat([ours, hed], ignore_index=True)
     published = {"model": "Published: ERM, DenseNet-121 from scratch (Koh et al., 2021)", "seeds": 10}
@@ -207,7 +207,7 @@ def table_baselines() -> None:
         simple = read_json(simple_path)
         for key, name in (
             ("constant", "Constant prediction (majority class)"),
-            ("colour_logistic_regression", "Colour only: logistic regression on stain statistics"),
+            ("color_logistic_regression", "Color only: logistic regression on stain statistics"),
         ):
             row = {"model": name, "seeds": 1}
             for split, title in zip(SPLITS, ACCURACY_COLUMNS.values()):

@@ -17,14 +17,14 @@ def _batch(n=64, seed=0):
     return torch.rand(n, 3, 96, 96, generator=torch.Generator().manual_seed(seed))
 
 
-def test_spatial_augmentation_keeps_the_labelled_centre_region_in_place():
+def test_spatial_augmentation_keeps_the_labeled_center_region_in_place():
     marker = torch.zeros(256, 3, 96, 96)
     marker[:, :, 32:64, 32:64] = 1.0
     out = random_dihedral(marker, torch.Generator().manual_seed(0))
     assert torch.equal(out, marker)
 
 
-def test_centre_pixels_are_only_permuted_within_the_centre():
+def test_center_pixels_are_only_permuted_within_the_center():
     x = _batch()
     out = random_dihedral(x, torch.Generator().manual_seed(1))
     before = x[:, :, 32:64, 32:64].flatten(1).sort(dim=1).values
@@ -55,7 +55,7 @@ def test_every_level_keeps_shape_and_range(level):
 
 @pytest.mark.parametrize("level", LEVELS)
 def test_every_level_returns_the_standard_memory_layout(level):
-    # einsum-based colour operations can return channels-last views, which made
+    # einsum-based color operations can return channels-last views, which made
     # convolution training about seven times slower on the development GPU.
     out = GpuAugment(AugmentConfig(level=level), seed=0, device="cpu")(_batch(n=4))
     assert out.is_contiguous()
@@ -81,7 +81,7 @@ def test_zero_strength_stain_jitter_is_the_identity():
     assert torch.allclose(out, x, atol=1e-4)
 
 
-def test_colour_levels_change_pixels_but_not_geometry_class():
+def test_color_levels_change_pixels_but_not_geometry_class():
     x = _batch(n=8) * 0.8 + 0.1
     for level in ("geom_color", "geom_hed"):
         out = GpuAugment(AugmentConfig(level=level), seed=0, device="cpu")(x)

@@ -5,7 +5,7 @@ Correctness checks (the only hard gates before the experiment queue runs):
     2. Training on shuffled labels leaves validation accuracy near 50%.
     3. Training on the true labels of the same subset is far above chance.
 
-Cost measurement, per model arm: 300 optimisation steps through the full
+Cost measurement, per model arm: 300 optimization steps through the full
 pipeline (array gather, transfer, GPU augmentation, resize, forward, backward),
 one complete validation pass over both validation splits, and a checkpoint
 write. Results go to results/benchmark.json, which scripts/run_queue.py uses to

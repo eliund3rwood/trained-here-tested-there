@@ -112,7 +112,7 @@ def confusion_counts(run_id: str, split: str) -> pd.DataFrame:
 
 @torch.no_grad()
 def stain_features(split: SplitArrays, device: torch.device, batch: int = 4096) -> np.ndarray:
-    """Per-patch mean haematoxylin, eosin and residual concentration: [n, 3]."""
+    """Per-patch mean hematoxylin, eosin and residual concentration: [n, 3]."""
     out = []
     for start in range(0, len(split), batch):
         x = torch.from_numpy(split.images[start : start + batch]).to(device)

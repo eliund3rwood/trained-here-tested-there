@@ -8,8 +8,8 @@ behind it. Measured numbers come from `results/` and are cited where used.
 **Camelyon17-WILDS with the official hospital-level split.**
 Training uses hospitals 0, 3 and 4; model selection uses hospital 1; the final
 test uses hospital 2. The alternative, a random split of patches, would put
-patches from the same slide in training and test and would measure memorisation
-of a slide's appearance instead of generalisation to a new hospital. The split
+patches from the same slide in training and test and would measure memorization
+of a slide's appearance instead of generalization to a new hospital. The split
 is re-implemented from the dataset's metadata and checked against the published
 sizes (`data/verify_splits.py`, `results/tables/T1_splits.csv`).
 
@@ -33,23 +33,23 @@ avoids both small-file overhead and Windows multiprocessing start-up costs.
 ## Augmentation
 
 **Spatial augmentation is limited to flips and 90-degree rotations.**
-A patch is labelled tumor when its central 32x32 region contains tumor. Flips
+A patch is labeled tumor when its central 32x32 region contains tumor. Flips
 and quarter-turns map that region onto itself; random crops, translations and
-scaling would not, and could move tumor into or out of the labelled region
+scaling would not, and could move tumor into or out of the labeled region
 without changing the label. Histology also has no canonical orientation, so
 these eight symmetries are label-preserving by construction. A unit test
-(`tests/test_augment.py`) enforces the centre-preservation property.
+(`tests/test_augment.py`) enforces the center-preservation property.
 
 **Stain jitter is done in HED space, not RGB.**
-Hospitals differ mainly in how strongly tissue takes up haematoxylin and eosin
-and in scanner colour response. Perturbing stain concentrations after colour
-deconvolution (Tellez et al., 2019) produces colour changes of the kind that
-occur between laboratories, whereas RGB or HSV jitter also produces colours no
+Hospitals differ mainly in how strongly tissue takes up hematoxylin and eosin
+and in scanner color response. Perturbing stain concentrations after color
+deconvolution (Tellez et al., 2019) produces color changes of the kind that
+occur between laboratories, whereas RGB or HSV jitter also produces colors no
 stain would. Both are implemented so the difference can be measured (the
 augmentation ladder, Table T3).
 
 **Stain-jitter strength was set from the training hospitals only.**
-Across the 30 training slides, mean haematoxylin concentration ranges from
+Across the 30 training slides, mean hematoxylin concentration ranges from
 0.47x to 1.68x of its average. The jitter scales each stain by a factor in
 [0.6, 1.4] and shifts it by up to 0.015 (about one standard deviation of the
 slide means). The validation and test hospitals were not inspected for this.
@@ -75,7 +75,7 @@ results show DINO ViT features fine-tune well on this benchmark (Kumar et al.,
 published baseline.
 
 **Preprocessing lives inside the model module.**
-`PatchClassifier` resizes and normalises its input using the constants stored
+`PatchClassifier` resizes and normalizes its input using the constants stored
 with each checkpoint. Training, evaluation, analysis and the web app therefore
 cannot disagree about preprocessing, which is a common source of silent errors.
 
@@ -88,7 +88,7 @@ the usual expectation. ATTRIBUTION.md (debugging item 1) describes how this was 
 This is the official WILDS protocol. Selecting on in-distribution validation
 would reward models that fit the training hospitals' appearance.
 
-**Regularisation: weight decay, dropout before the classifier, stochastic
+**Regularization: weight decay, dropout before the classifier, stochastic
 depth for the ViT, and early stopping on validation accuracy.**
 Fine-tuning a 20-25 M parameter model on patches from only 30 slides invites
 overfitting to slide-specific appearance; these are standard counter-measures.
@@ -111,7 +111,7 @@ narrow.
 ## Analysis and the web app
 
 **Occlusion maps instead of Grad-CAM.**
-Grad-CAM was implemented first and failed a control: a blank grey image produces a structured map,
+Grad-CAM was implemented first and failed a control: a blank gray image produces a structured map,
 because ResNet-50's last feature map is only 7x7 for a 224 px input and border padding shapes it,
 and it cannot be applied as-is to a ViT. Occlusion (hide one of nine 32x32 blocks, measure the drop
 in the tumor log-odds) works identically for every architecture and its numbers mean something
@@ -122,12 +122,12 @@ which is acceptable for an interactive demo (`results/tables/T8_saliency.csv`).
 A confident model's probability sits near 0.99 and hardly moves when evidence is removed, which
 made the naive model look insensitive to everything. The log-odds does not saturate.
 
-**Counterfactuals edit colour only, hospital to hospital.**
-To test whether predictions depend on stain colour, the interventions change colour and nothing
-else, so any change in a prediction is caused by colour. Stain transfer maps a hospital's stain
-profile onto another's instead of standardising each patch, because per-patch standardisation would
-also erase colour differences that are part of the label signal (tumor holds more haematoxylin).
-Recolouring a hospital as itself is the identity and serves as the control.
+**Counterfactuals edit color only, hospital to hospital.**
+To test whether predictions depend on stain color, the interventions change color and nothing
+else, so any change in a prediction is caused by color. Stain transfer maps a hospital's stain
+profile onto another's instead of standardizing each patch, because per-patch standardization would
+also erase color differences that are part of the label signal (tumor holds more hematoxylin).
+Recoloring a hospital as itself is the identity and serves as the control.
 
 **Ensemble from stored predictions, with same-architecture controls.**
 The ensemble averages probabilities from predictions already saved by the frozen runs, so it costs

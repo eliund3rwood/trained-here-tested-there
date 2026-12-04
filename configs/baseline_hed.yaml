@@ -1,5 +1,5 @@
 # E7 (P1): the published baseline configuration (configs/baseline.yaml) with one
-# change, the stain augmentation. Same architecture, same optimiser, same budget.
+# change, the stain augmentation. Same architecture, same optimizer, same budget.
 # It tests whether augmentation alone, without pretraining or a different model,
 # improves on the published baseline.
 name: "baseline-densenet121-scratch-hed"

@@ -11,7 +11,7 @@ Outputs (results/tables and results/figures):
     T6c        confusion counts and agreement of errors across seeds
     T6d / F6c  error rate against stain distance from the training hospitals
     F6d        most confident failures
-    T8  / F8   Grad-CAM and block occlusion: centre checks, grey-image control, example maps
+    T8  / F8   Grad-CAM and block occlusion: center checks, gray-image control, example maps
 
 Usage:
     python scripts/make_analysis.py
@@ -186,12 +186,12 @@ def failure_gallery(dataset: Camelyon17, unseen: str, k: int = 8) -> None:
 def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.device, n: int = 1500) -> None:
     """Grad-CAM (CNNs) and block occlusion (all models) on tumor patches.
 
-    Occlusion is measured on the tumor margin (log-odds). A grey-image control
+    Occlusion is measured on the tumor margin (log-odds). A gray-image control
     shows how much structure Grad-CAM produces with no tissue at all.
     """
     rng = np.random.default_rng(0)
     records, examples = [], {}
-    grey = torch.full((16, 3, 96, 96), 0.75, device=device)
+    gray = torch.full((16, 3, 96, 96), 0.75, device=device)
     for split_name in splits:
         split = dataset.load(split_name)
         tumor_positions = rng.choice(np.flatnonzero(split.labels == 1), size=n, replace=False)
@@ -207,29 +207,29 @@ def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.devi
                     continue
                 model, _ = load_trained(run_id, device)
                 is_cnn = model.spec.family == "cnn"
-                mass, centre_drop, off_drop, margin = [], [], [], []
+                mass, center_drop, off_drop, margin = [], [], [], []
                 for start in range(0, n, 250):
                     x = to_float(images_u8[start : start + 250], device)
                     if is_cnn:
-                        mass.append(saliency.centre_mass(saliency.grad_cam(model, x)).cpu())
+                        mass.append(saliency.center_mass(saliency.grad_cam(model, x)).cpu())
                     c, o = saliency.occlusion_drops(model, x)
-                    centre_drop.append(c.cpu())
+                    center_drop.append(c.cpu())
                     off_drop.append(o.cpu())
                     margin.append(saliency.tumor_margin(model, x).cpu())
-                centre, off = torch.cat(centre_drop), torch.cat(off_drop)
+                center, off = torch.cat(center_drop), torch.cat(off_drop)
                 records.append(
                     {
                         "model": label,
                         "split": split_name,
                         "seed": seed,
                         "tumor_patches": n,
-                        "gradcam_centre_mass": float(torch.cat(mass).mean()) if is_cnn else np.nan,
-                        "gradcam_centre_mass_grey_image": float(saliency.centre_mass(saliency.grad_cam(model, grey)).mean()) if is_cnn else np.nan,
+                        "gradcam_center_mass": float(torch.cat(mass).mean()) if is_cnn else np.nan,
+                        "gradcam_center_mass_gray_image": float(saliency.center_mass(saliency.grad_cam(model, gray)).mean()) if is_cnn else np.nan,
                         "mean_tumor_margin": float(torch.cat(margin).mean()),
-                        "centre_occlusion_drop": float(centre.mean()),
-                        "off_centre_occlusion_drop": float(off.mean()),
-                        "centre_to_off_centre_ratio": float(centre.mean() / off.mean()),
-                        "share_centre_most_important": float((centre > off).float().mean()),
+                        "center_occlusion_drop": float(center.mean()),
+                        "off_center_occlusion_drop": float(off.mean()),
+                        "center_to_off_center_ratio": float(center.mean() / off.mean()),
+                        "share_center_most_important": float((center > off).float().mean()),
                     }
                 )
                 if seed == 0:
@@ -244,7 +244,7 @@ def saliency_analysis(dataset: Camelyon17, splits: list[str], device: torch.devi
     table = pd.DataFrame(records)
     save_table(table, "T8_saliency_runs")
     summary = table.groupby(["model", "split"], sort=False).mean(numeric_only=True).drop(columns=["seed"]).reset_index()
-    summary.insert(2, "uniform_map_centre_mass", 1 / 9)
+    summary.insert(2, "uniform_map_center_mass", 1 / 9)
     save_table(summary, "T8_saliency")
 
     unseen = splits[-1]
@@ -289,7 +289,7 @@ def main() -> int:
     dataset = Camelyon17()
     splits = analysis_splits()
     unseen = splits[-1]
-    print(f"Analysing splits {splits}; unseen hospital under study: {unseen}")
+    print(f"Analyzing splits {splits}; unseen hospital under study: {unseen}")
 
     per_slide(dataset, unseen)
     decomposition(splits)

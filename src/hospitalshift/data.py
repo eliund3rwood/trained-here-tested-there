@@ -52,7 +52,7 @@ def assign_official_split(meta: pd.DataFrame) -> np.ndarray:
 
 
 def split_table(meta: pd.DataFrame) -> pd.DataFrame:
-    """Summarise each split: patches, share, slides, hospitals, tumor fraction."""
+    """Summarize each split: patches, share, slides, hospitals, tumor fraction."""
     rows = []
     for name in SPLITS:
         part = meta[meta["split"] == name]

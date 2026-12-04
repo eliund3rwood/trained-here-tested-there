@@ -46,7 +46,7 @@ a one-line attribution in its module docstring (notebooks in their first cell). 
 | Area | Files |
 |---|---|
 | Data pipeline | `data/*.py`, `src/hospitalshift/data.py` |
-| Stain maths and augmentation | `src/hospitalshift/stain.py`, `src/hospitalshift/augment.py` |
+| Stain math and augmentation | `src/hospitalshift/stain.py`, `src/hospitalshift/augment.py` |
 | Models, training, evaluation | `src/hospitalshift/models.py`, `train.py`, `evaluate.py`, `metrics.py`, `experiments.py`, `utils.py` |
 | Analysis | `src/hospitalshift/analysis/*.py` (errors, saliency, ensemble, counterfactual) |
 | Experiment automation and reporting | `scripts/*.py`, `configs/*.yaml`, `src/hospitalshift/plotting.py` |
@@ -70,7 +70,7 @@ These are the substantive development problems. Claude Code found and fixed each
    images/s, so the model was not at fault. The real cause was that `torch.einsum`, used in the stain
    jitter, returns a permuted view whose strides are the channels-last layout; the convolutions
    inherited it, and on this PyTorch/cuDNN/RTX 5070 stack channels-last convolution training is
-   about 7x slower. Fix: the colour operations return contiguous tensors, the model forces the
+   about 7x slower. Fix: the color operations return contiguous tensors, the model forces the
    standard layout, and a unit test guards it. Speed after the fix: 635 images/s.
 2. **Stain augmentation tinted blank glass.** A preview showed white slide background turning pink
    or green. The additive stain shift is now weighted by a soft tissue mask, with a unit test.
@@ -82,30 +82,30 @@ These are the substantive development problems. Claude Code found and fixed each
    instead of raising an error, and the job crawled. Fix: only the classification head is
    differentiated, and every GPU script now caps its memory so an overflow fails fast.
 5. **The first saliency results were misleading, for two separate reasons.** Grad-CAM produced
-   structured maps on a blank grey image (ResNet-50's last feature map is only 7x7), so it was
+   structured maps on a blank gray image (ResNet-50's last feature map is only 7x7), so it was
    demoted to a reported negative result and replaced by occlusion. The occlusion test itself first
    measured the change in tumor *probability*, which barely moves for a confident model; it was
    changed to the tumor log-odds. The web app was later switched from Grad-CAM to occlusion maps
    for the same reason.
-6. **The first stain-transfer counterfactual was wrong by design.** It standardised each patch
-   against its own colour statistics, which would erase genuine differences between patches (tumor
-   holds more haematoxylin) and so change the label-relevant signal. It was rewritten to map one
+6. **The first stain-transfer counterfactual was wrong by design.** It standardized each patch
+   against its own color statistics, which would erase genuine differences between patches (tumor
+   holds more hematoxylin) and so change the label-relevant signal. It was rewritten to map one
    hospital's stain profile onto another's.
-7. **The first control for that experiment was not clean.** Recolouring the familiar-hospital
+7. **The first control for that experiment was not clean.** Recoloring the familiar-hospital
    sample "as hospital 0" also changed its hospital 3 and 4 patches. The analysis was restructured
-   as a source × target matrix whose diagonal (a hospital recoloured as itself) is exactly the
+   as a source × target matrix whose diagonal (a hospital recolored as itself) is exactly the
    identity, which is the control.
 8. **Smaller problems caught by tests or inspection:** a hand-computed AUROC test value that
    ignored a tied pair; a library function named `test_...` that pytest collected; minus-infinity
-   log-probabilities from the colour-only baseline; a figure whose six "examples" all came from one
+   log-probabilities from the color-only baseline; a figure whose six "examples" all came from one
    difficult slide; and overlapping titles in four figures.
 
 ## Dataset
 
-**Camelyon17-WILDS v1.0**, licence CC0.
+**Camelyon17-WILDS v1.0**, license CC0.
 - Koh, P. W., Sagawa, S., et al. "WILDS: A Benchmark of in-the-Wild Distribution Shifts." ICML 2021. <https://arxiv.org/abs/2012.07421>
 - Bandi, P., et al. "From Detection of Individual Metastases to Classification of Lymph Node Status at the Patient Level: The CAMELYON17 Challenge." IEEE Transactions on Medical Imaging 38(2), 2019 (online 2018). <https://doi.org/10.1109/TMI.2018.2867350>
-- Downloaded from <https://huggingface.co/datasets/pangwei/wilds-camelyon17>, the mirror used by the official WILDS code. The split definition in `src/hospitalshift/data.py` re-implements the logic of `wilds/datasets/camelyon17_dataset.py` (<https://github.com/p-lambda/wilds>, MIT licence); the `wilds` package itself is not used.
+- Downloaded from <https://huggingface.co/datasets/pangwei/wilds-camelyon17>, the mirror used by the official WILDS code. The split definition in `src/hospitalshift/data.py` re-implements the logic of `wilds/datasets/camelyon17_dataset.py` (<https://github.com/p-lambda/wilds>, MIT license); the `wilds` package itself is not used.
 - The 60 example patches in `data/samples/` are taken from this dataset (CC0).
 
 ## Pretrained models
@@ -128,7 +128,7 @@ scikit-image (BSD), Matplotlib, Pillow, PyYAML, tqdm, safetensors (Apache-2.0), 
 ## Methods and papers this work builds on
 
 - **HED stain augmentation:** Tellez, D., et al. "Quantifying the effects of data augmentation and stain color normalization in convolutional neural networks for computational pathology." Medical Image Analysis 58, 2019. <https://doi.org/10.1016/j.media.2019.101544>
-- **Colour deconvolution:** Ruifrok, A. C., Johnston, D. A. "Quantification of histochemical staining by color deconvolution." Analytical and Quantitative Cytology and Histology 23(4), 2001. The stain matrices in `src/hospitalshift/stain.py` are the values used by scikit-image's `rgb2hed`.
+- **Color deconvolution:** Ruifrok, A. C., Johnston, D. A. "Quantification of histochemical staining by color deconvolution." Analytical and Quantitative Cytology and Histology 23(4), 2001. The stain matrices in `src/hospitalshift/stain.py` are the values used by scikit-image's `rgb2hed`.
 - **Stain jitter on this benchmark:** Gao, I., et al. "Out-of-Domain Robustness via Targeted Augmentations." ICML 2023. <https://arxiv.org/abs/2302.11861>
 - **Stain transfer by matching channel statistics** (used in the counterfactual analysis): Reinhard, E., et al. "Color Transfer between Images." IEEE Computer Graphics and Applications 21(5), 2001; here applied per stain channel in HED space.
 - **Occlusion sensitivity:** Zeiler, M. D., Fergus, R. "Visualizing and Understanding Convolutional Networks." ECCV 2014.

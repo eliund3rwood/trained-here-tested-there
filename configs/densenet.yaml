@@ -1,5 +1,5 @@
 # Third architecture for the controlled comparison: ImageNet DenseNet-121,
-# same recipe and optimiser settings as the CNN arm.
+# same recipe and optimizer settings as the CNN arm.
 name: "densenet121-{augment.level}"
 defaults:
   model: {name: densenet121}

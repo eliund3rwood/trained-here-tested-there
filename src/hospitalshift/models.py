@@ -1,8 +1,8 @@
 """Model factory: pretrained backbones from timm with a two-class head.
 
 Each entry maps a short project name to a timm checkpoint. The input
-normalisation constants are read from the checkpoint's own configuration, so a
-model is always fed data normalised the way it was pretrained.
+normalization constants are read from the checkpoint's own configuration, so a
+model is always fed data normalized the way it was pretrained.
 
 AI attribution: this file was generated with Claude Code (Anthropic).
 See ATTRIBUTION.md.
@@ -46,7 +46,7 @@ class PatchClassifier(nn.Module):
     """A timm backbone plus the preprocessing it expects.
 
     The module takes float RGB images in [0, 1] at any resolution, resizes them
-    to `image_size`, normalises them, and returns two-class logits. Keeping the
+    to `image_size`, normalizes them, and returns two-class logits. Keeping the
     preprocessing inside the module means training, evaluation, analysis and
     the web app cannot disagree about it.
     """

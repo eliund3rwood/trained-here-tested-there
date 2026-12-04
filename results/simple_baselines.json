@@ -1,5 +1,5 @@
 {
-  "colour_logistic_regression": {
+  "color_logistic_regression": {
     "id_val": {
       "accuracy": 0.8079558998808105,
       "auroc": 0.8687734145333622,

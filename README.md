@@ -12,10 +12,10 @@ falls from 93% at familiar hospitals to 70% at an unseen one.
 The project trains tumor-patch classifiers on lymph-node tissue from three hospitals and tests them
 on two hospitals they never saw: one used to choose models and one held back, locked in code, until
 every training decision was frozen. It measures how much each choice recovers at the unseen
-hospitals: four levels of data augmentation, including stain augmentation in the colour space of
+hospitals: four levels of data augmentation, including stain augmentation in the color space of
 the two histology dyes, three architectures (ResNet-50, DenseNet-121 and a DINO ViT-S/16), and
 fine-tuning against a frozen backbone. It then explains the failures with per-slide error analysis,
-occlusion maps and counterfactual tests that change only a patch's stain colour and record which
+occlusion maps and counterfactual tests that change only a patch's stain color and record which
 predictions flip. A local web application lets anyone pick a tissue patch, change how strongly it
 is stained, and watch the naive model change its answer while the stain-augmented models do not.
 
@@ -63,7 +63,7 @@ deviation over seeds; the metric is accuracy, the benchmark's official metric (c
 | Model | Seeds | Familiar hospitals | Unseen hospital (validation) | Unseen hospital (test) |
 |---|---|---|---|---|
 | Constant prediction | 1 | 50.5 | 50.0 | 50.0 |
-| Colour statistics only (logistic regression) | 1 | 80.8 | 74.0 | 49.1 |
+| Color statistics only (logistic regression) | 1 | 80.8 | 74.0 | 49.1 |
 | Published baseline: DenseNet-121 from scratch (Koh et al., 2021, Table 5) | 10 | 93.2 ± 5.2 | 84.9 ± 3.1 | 70.3 ± 6.4 |
 | Same configuration, run here | 3 | 90.9 ± 8.5 | 85.1 ± 1.6 | 64.2 ± 5.8 |
 | Same configuration + stain augmentation, run here | 3 | 97.1 ± 0.3 | 92.9 ± 0.5 | **93.8 ± 0.5** |
@@ -76,13 +76,13 @@ deviation over seeds; the metric is accuracy, the benchmark's official metric (c
 
 **Findings**
 
-1. **The drop is real and large without colour augmentation.** The fine-tuned ResNet-50 without
+1. **The drop is real and large without color augmentation.** The fine-tuned ResNet-50 without
    augmentation scores 99.3% on familiar hospitals and 82.0% on the test hospital (one seed: 76.6%).
    Flips and rotations alone do not help (77.9%).
 2. **Stain augmentation closes most of the gap.** Adding it to the published baseline's exact
    configuration, with nothing else changed, raises test accuracy from 64.2% to 93.8%, 23.5 points
    above the published 70.3%. This is in line with Gao et al. (2023, Table 6), who report 90.5%
-   with targeted stain augmentation. Plain colour jitter is as effective on the test hospital
+   with targeted stain augmentation. Plain color jitter is as effective on the test hospital
    (94.1 ± 1.0) as stain-space jitter (93.2 ± 0.7, same three seeds), although the validation
    hospital had preferred stain-space jitter.
 3. **The best model is the fine-tuned DINO ViT-S/16**: 96.3 ± 0.4% at the test hospital with the
@@ -95,15 +95,15 @@ deviation over seeds; the metric is accuracy, the benchmark's official metric (c
    specificity 99%), it is overconfident (ECE 14%), and re-tuning its decision threshold would
    recover 7 of its 17 lost points. Its errors rise with how far a patch's stain is from the
    training hospitals (2.8% in the closest tenth of patches, 42% in the eighth tenth). Weakening
-   only the pink eosin stain drops it from 99.3% to 78% on familiar tissue, and recolouring hospital
+   only the pink eosin stain drops it from 99.3% to 78% on familiar tissue, and recoloring hospital
    3 tissue with hospital 4's stain profile, a hospital it was trained on, changes 27% of its answers.
    The stain-augmented models change at most 1.4% ([T10b](results/tables/T10b_transfer_matrix_changed_answers.md)).
 5. **Ensembling** a ResNet-50 with a ViT improves calibration and beats the ResNet-50 by 2.1 points,
    but not the ViT alone (−0.6 points); averaging two ViTs is best (96.5%) ([T9](results/tables/T9_ensemble.md)).
 
-**Limits.** Seed variance is large for models without colour augmentation, so individual seeds are
+**Limits.** Seed variance is large for models without color augmentation, so individual seeds are
 shown in every figure. The test hospital contains only 10 slides. Stain interventions show that
-predictions depend on colour; they do not show that staining is the only difference between
+predictions depend on color; they do not show that staining is the only difference between
 hospitals. Occlusion maps show where a model's output is sensitive, not that it has found the
 tumor. This is a research demonstration, not a medical device.
 

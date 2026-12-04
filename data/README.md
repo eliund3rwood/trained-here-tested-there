@@ -15,7 +15,7 @@ here download, verify and prepare it.
 
 **Camelyon17-WILDS v1.0** (Koh et al., "WILDS: A Benchmark of in-the-Wild
 Distribution Shifts", ICML 2021), derived from the CAMELYON17 challenge (Bandi et
-al., IEEE TMI 2018). Licence: CC0 (public domain).
+al., IEEE TMI 2018). License: CC0 (public domain).
 
 - 455,954 patches, 96x96 pixels, from 50 whole-slide images of lymph-node tissue at 5 Dutch hospitals.
 - Label: 1 if the central 32x32 region of the patch contains tumor, otherwise 0. Classes are balanced.

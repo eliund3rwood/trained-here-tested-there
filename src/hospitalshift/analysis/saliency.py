@@ -5,18 +5,18 @@ maps by the gradient of a class score and sums them, giving a coarse map of the
 image regions that most increase that score.
 
 A saliency map is evidence about what a model is sensitive to, not proof that
-it localises tumor correctly. Camelyon17 offers one checkable fact: a patch is
-labelled tumor when its central 32x32 region contains tumor. Two checks use it:
+it localizes tumor correctly. Camelyon17 offers one checkable fact: a patch is
+labeled tumor when its central 32x32 region contains tumor. Two checks use it:
 
-    centre mass       the share of saliency inside the central region
+    center mass       the share of saliency inside the central region
                       (a uniform map scores 1/9)
-    centre occlusion  how much the tumor margin (log-odds) falls when the
-                      centre is hidden, compared with hiding an off-centre block
+    center occlusion  how much the tumor margin (log-odds) falls when the
+                      center is hidden, compared with hiding an off-center block
 
 Grad-CAM here works from a 7x7 feature map, and it shows structure even for a
-blank grey image (border padding shapes the last feature maps), so the direct
+blank gray image (border padding shapes the last feature maps), so the direct
 occlusion test is the more trustworthy of the two. The analysis reports both,
-with the grey-image control.
+with the gray-image control.
 
 AI attribution: this file was generated with Claude Code (Anthropic).
 See ATTRIBUTION.md.
@@ -30,9 +30,9 @@ import torch.nn.functional as F
 
 from ..models import PatchClassifier
 
-CENTRE = slice(32, 64)
-# The eight 32x32 blocks surrounding the centre block of a 96x96 patch.
-OFF_CENTRE_BLOCKS = [(r, c) for r in (0, 32, 64) for c in (0, 32, 64) if (r, c) != (32, 32)]
+CENTER = slice(32, 64)
+# The eight 32x32 blocks surrounding the center block of a 96x96 patch.
+OFF_CENTER_BLOCKS = [(r, c) for r in (0, 32, 64) for c in (0, 32, 64) if (r, c) != (32, 32)]
 
 
 def grad_cam(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
@@ -60,14 +60,14 @@ def grad_cam(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
     return (cam / cam.amax(dim=(1, 2), keepdim=True).clamp_min(1e-8)).detach()
 
 
-def centre_mass(cam: torch.Tensor) -> torch.Tensor:
+def center_mass(cam: torch.Tensor) -> torch.Tensor:
     """Fraction of each map's total saliency that lies in the central 32x32 region."""
     total = cam.sum(dim=(1, 2)).clamp_min(1e-8)
-    return cam[:, CENTRE, CENTRE].sum(dim=(1, 2)) / total
+    return cam[:, CENTER, CENTER].sum(dim=(1, 2)) / total
 
 
 def occlude(images: torch.Tensor, top: int, left: int, size: int = 32) -> torch.Tensor:
-    """Replace one square block of every image with that image's mean colour."""
+    """Replace one square block of every image with that image's mean color."""
     out = images.clone()
     fill = images.mean(dim=(2, 3), keepdim=True)
     out[:, :, top : top + size, left : left + size] = fill
@@ -107,10 +107,10 @@ def occlusion_map(model: PatchClassifier, images: torch.Tensor) -> torch.Tensor:
 
 
 def occlusion_drops(model: PatchClassifier, images: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    """Margin fall when the centre is hidden, and the mean fall over the eight off-centre blocks."""
+    """Margin fall when the center is hidden, and the mean fall over the eight off-center blocks."""
     drops = occlusion_map(model, images)
-    off_centre = torch.stack([drops[:, r // 32, c // 32] for r, c in OFF_CENTRE_BLOCKS])
-    return drops[:, 1, 1], off_centre.mean(dim=0)
+    off_center = torch.stack([drops[:, r // 32, c // 32] for r, c in OFF_CENTER_BLOCKS])
+    return drops[:, 1, 1], off_center.mean(dim=0)
 
 
 def block_map(drops: np.ndarray) -> np.ndarray:

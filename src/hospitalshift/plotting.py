@@ -19,7 +19,7 @@ from .utils import PROJECT_ROOT  # noqa: E402
 FIGURE_DIR = PROJECT_ROOT / "results" / "figures"
 TABLE_DIR = PROJECT_ROOT / "results" / "tables"
 
-# Colour-blind-safe palette (Okabe-Ito). Roles are fixed across all figures.
+# Color-blind-safe palette (Okabe-Ito). Roles are fixed across all figures.
 COLORS = {
     "id_val": "#0072B2",   # familiar hospitals
     "val": "#E69F00",      # unseen validation hospital

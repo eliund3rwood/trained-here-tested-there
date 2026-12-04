@@ -5,7 +5,7 @@ the end of every epoch, keeps the checkpoint with the best accuracy on the
 unseen validation hospital, and stops early if that accuracy stops improving.
 The test hospital is never touched here.
 
-Regularisation used: weight decay (L2), dropout before the classifier head,
+Regularization used: weight decay (L2), dropout before the classifier head,
 stochastic depth for ViTs, and early stopping on validation accuracy.
 
 Usage:
@@ -222,7 +222,7 @@ def train_run(config: dict, run_id: str, cache: DataCache | None = None, verbose
     for epoch in range(state["epoch"] + 1, epochs + 1):
         model.train()
         if m_cfg.get("freeze_backbone"):
-            model.backbone.eval()  # keep normalisation statistics fixed when probing
+            model.backbone.eval()  # keep normalization statistics fixed when probing
             model.backbone.get_classifier().train()
         loader = make_loader(train, batch_size, shuffle=True, seed=seed * 1000 + epoch, drop_last=True)
         epoch_start = time.time()

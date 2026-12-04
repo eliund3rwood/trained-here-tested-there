@@ -1,4 +1,4 @@
-model,split,seed,tumor_patches,gradcam_centre_mass,gradcam_centre_mass_grey_image,mean_tumor_margin,centre_occlusion_drop,off_centre_occlusion_drop,centre_to_off_centre_ratio,share_centre_most_important
+model,split,seed,tumor_patches,gradcam_center_mass,gradcam_center_mass_gray_image,mean_tumor_margin,center_occlusion_drop,off_center_occlusion_drop,center_to_off_center_ratio,share_center_most_important
 "ResNet-50, no augmentation (naive)",id_val,0,1500,0.0744,0.0000,11.7462,0.3350,1.0722,0.3124,0.2460
 "ResNet-50, no augmentation (naive)",id_val,1,1500,0.0828,0.1477,13.9117,0.1069,1.2670,0.0843,0.2227
 "ResNet-50, no augmentation (naive)",id_val,2,1500,0.0831,0.2469,14.7240,2.0206,2.9359,0.6882,0.3373

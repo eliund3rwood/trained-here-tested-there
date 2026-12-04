@@ -1,17 +1,17 @@
-"""Counterfactual stain analysis: how predictions respond when only the colour changes.
+"""Counterfactual stain analysis: how predictions respond when only the color changes.
 
 Three interventions, each on fixed random samples of patches, for the naive
 ResNet-50 (no augmentation), the robust ResNet-50 (stain augmentation) and the
 ViT-S/16 (stain augmentation), three seeds each:
 
-    T10a / F10a  stain sweep: familiar-hospital patches with haematoxylin or
+    T10a / F10a  stain sweep: familiar-hospital patches with hematoxylin or
                  eosin concentration scaled from 0.5x to 2x
-    T10b / F10b  stain transfer: familiar-hospital patches recoloured to each
+    T10b / F10b  stain transfer: familiar-hospital patches recolored to each
                  hospital's stain profile, reported by the hospital each patch
-                 came from (recolouring a hospital as itself is the identity,
+                 came from (recoloring a hospital as itself is the identity,
                  so the diagonal is the no-change control); and unseen-hospital
-                 patches recoloured to the average training-hospital profile
-    T10c         greyscale: colour removed
+                 patches recolored to the average training-hospital profile
+    T10c         grayscale: color removed
 
 "Changed answers" is the share of patches whose predicted class differs from
 the prediction on the unedited patch. Every edit leaves the label unchanged.
@@ -96,8 +96,8 @@ def main() -> int:
     profiles = cf.hospital_profiles(dataset, device)
     train_mean = torch.stack([profiles[h]["mean"] for h in (0, 3, 4)]).mean(dim=0)
     train_std = torch.stack([profiles[h]["std"] for h in (0, 3, 4)]).mean(dim=0)
-    save_table(pd.DataFrame([{"hospital": HOSPITAL_NAMES[h], "haematoxylin mean": float(p["mean"][0]),
-                              "eosin mean": float(p["mean"][1]), "haematoxylin spread": float(p["std"][0]),
+    save_table(pd.DataFrame([{"hospital": HOSPITAL_NAMES[h], "hematoxylin mean": float(p["mean"][0]),
+                              "eosin mean": float(p["mean"][1]), "hematoxylin spread": float(p["std"][0]),
                               "eosin spread": float(p["std"][1])} for h, p in profiles.items()]),
                "T10_stain_profiles", float_format="%.4f")
 
@@ -125,14 +125,14 @@ def main() -> int:
             edited(familiar, lambda x, s, h=hospital: cf.transfer_stain(
                 x, f_mean[s : s + BATCH], f_std[s : s + BATCH], profiles[h]["mean"], profiles[h]["std"])),
             familiar_y, "id_val")
-    conditions[("greyscale", "id_val", "")] = (edited(familiar, lambda x, s: cf.greyscale(x)), familiar_y, "id_val")
+    conditions[("grayscale", "id_val", "")] = (edited(familiar, lambda x, s: cf.grayscale(x)), familiar_y, "id_val")
     for split, (x_u, y_u, c_u, _) in unseen.items():
         u_mean, u_std = source_profile(c_u)
         conditions[("original", split, "")] = (edited(x_u, lambda x, s: x), y_u, split)
         conditions[("to_training_profile", split, "")] = (
             edited(x_u, lambda x, s, m=u_mean, d=u_std: cf.transfer_stain(
                 x, m[s : s + BATCH], d[s : s + BATCH], train_mean, train_std)), y_u, split)
-        conditions[("greyscale", split, "")] = (edited(x_u, lambda x, s: cf.greyscale(x)), y_u, split)
+        conditions[("grayscale", split, "")] = (edited(x_u, lambda x, s: cf.grayscale(x)), y_u, split)
     del familiar, unseen
     torch.cuda.empty_cache()
 
@@ -158,7 +158,7 @@ def main() -> int:
                     "mean_p_tumor_on_tumor": float(prob[y == 1].mean()),
                 })
                 if key[0] == "transfer":
-                    # Split by the hospital each patch came from: recolouring a hospital
+                    # Split by the hospital each patch came from: recoloring a hospital
                     # to its own profile is the identity, so the diagonal is the control.
                     for hospital in (0, 3, 4):
                         m = familiar_c == hospital
@@ -186,11 +186,11 @@ def main() -> int:
     transfer = mean[mean["intervention"].isin(["original", "transfer", "to_training_profile"])].copy()
     transfer["setting"] = transfer["setting"].map(lambda h: HOSPITAL_NAMES.get(h, h) if h != "" else "")
     save_table(transfer, "T10b_stain_transfer", float_format="%.3f")
-    grey = mean[mean["intervention"].isin(["original", "greyscale"])]
-    save_table(grey, "T10c_greyscale", float_format="%.3f")
+    gray = mean[mean["intervention"].isin(["original", "grayscale"])]
+    save_table(gray, "T10c_grayscale", float_format="%.3f")
     print(transfer[["model", "intervention", "source", "setting", "accuracy", "accuracy_sd", "changed_answers"]]
           .to_string(index=False))
-    print(grey[["model", "intervention", "source", "accuracy", "changed_answers"]].to_string(index=False))
+    print(gray[["model", "intervention", "source", "accuracy", "changed_answers"]].to_string(index=False))
 
     # F10a: accuracy against stain factor.
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6), sharey=True)
@@ -244,7 +244,7 @@ def main() -> int:
                  fontsize=10, fontweight="bold", y=1.13)
     save_figure(fig, "F10b_stain_transfer", matrix)
 
-    # F10c: two example patches recoloured to every hospital, with naive and robust p(tumor).
+    # F10c: two example patches recolored to every hospital, with naive and robust p(tumor).
     tumor_i = int(np.flatnonzero(familiar_y == 1)[0])
     normal_i = int(np.flatnonzero(familiar_y == 0)[0])
     shown_models = [m for m in MODELS if "ResNet" in m]
@@ -262,7 +262,7 @@ def main() -> int:
                 ax.set_title(HOSPITAL_NAMES[hospital], fontsize=8)
             if c == 0:
                 ax.set_ylabel(f"{kind} patch", fontsize=8)
-    fig.suptitle("One patch, recoloured as each hospital (numbers: p(tumor), naive and robust ResNet-50)",
+    fig.suptitle("One patch, recolored as each hospital (numbers: p(tumor), naive and robust ResNet-50)",
                  fontsize=9, fontweight="bold")
     fig.tight_layout()
     save_figure(fig, "F10c_stain_transfer_examples")

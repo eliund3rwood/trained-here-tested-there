@@ -4,7 +4,7 @@ A Camelyon17 label states whether the central 32x32 region of the 96x96 patch
 contains tumor. Spatial augmentation is therefore restricted to the eight
 symmetries of the square (flips and 90-degree rotations), which map the central
 region onto itself. Cropping, translation and scaling are deliberately absent:
-they could move tumor into or out of the labelled region and silently corrupt
+they could move tumor into or out of the labeled region and silently corrupt
 the label.
 
 Augmentation levels, each including the previous spatial transforms:
@@ -34,7 +34,7 @@ _GRAY = torch.tensor([0.299, 0.587, 0.114])
 @dataclass
 class AugmentConfig:
     level: str = "none"
-    # Colour jitter half-ranges.
+    # Color jitter half-ranges.
     brightness: float = 0.25
     contrast: float = 0.25
     saturation: float = 0.25

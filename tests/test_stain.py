@@ -1,4 +1,4 @@
-"""Tests for HED colour deconvolution.
+"""Tests for HED color deconvolution.
 
 AI attribution: this file was generated with Claude Code (Anthropic).
 See ATTRIBUTION.md.
@@ -34,7 +34,7 @@ def test_identity_parameters_leave_the_image_unchanged():
     assert torch.allclose(out, rgb, atol=1e-4)
 
 
-def test_more_haematoxylin_darkens_the_image():
+def test_more_hematoxylin_darkens_the_image():
     rgb = _random_rgb()
     alpha = torch.ones(4, 3)
     beta = torch.zeros(4, 3)

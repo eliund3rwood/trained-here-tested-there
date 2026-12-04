@@ -56,7 +56,7 @@ class Prediction:
 def prepare_patch(image: Image.Image | np.ndarray) -> np.ndarray:
     """Convert any input image to an RGB uint8 array of shape [96, 96, 3].
 
-    Images that are not 96x96 are centre-cropped to a square and resized. The
+    Images that are not 96x96 are center-cropped to a square and resized. The
     models were trained on 96x96 patches, so other inputs are outside what they
     were validated on.
     """
@@ -89,12 +89,12 @@ class Predictor:
                 f"No model weights found in {WEIGHTS_DIR}. Run: python models/download_checkpoints.py"
             )
 
-    def apply_stain(self, patch: np.ndarray, haematoxylin: float = 1.0, eosin: float = 1.0) -> np.ndarray:
-        """Scale the haematoxylin and eosin concentration of a patch (1.0 leaves it unchanged)."""
-        if haematoxylin == 1.0 and eosin == 1.0:
+    def apply_stain(self, patch: np.ndarray, hematoxylin: float = 1.0, eosin: float = 1.0) -> np.ndarray:
+        """Scale the hematoxylin and eosin concentration of a patch (1.0 leaves it unchanged)."""
+        if hematoxylin == 1.0 and eosin == 1.0:
             return patch
         x = torch.from_numpy(np.array(patch)).permute(2, 0, 1)[None].float() / 255.0
-        alpha = torch.tensor([[haematoxylin, eosin, 1.0]])
+        alpha = torch.tensor([[hematoxylin, eosin, 1.0]])
         out = scale_shift_stains(x, alpha, torch.zeros(1, 3))
         return (out[0].permute(1, 2, 0).numpy() * 255).round().astype(np.uint8)
 

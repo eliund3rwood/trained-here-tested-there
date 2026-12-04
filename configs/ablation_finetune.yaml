@@ -3,7 +3,7 @@
 # Factor B: pretrained checkpoint (supervised DeiT or self-supervised DINO; same
 #           architecture, both pretrained on ImageNet-1k).
 # Stain augmentation is deliberately off, so the table shows what pretraining and
-# adaptation contribute without it. Optimiser settings are those chosen for the
+# adaptation contribute without it. Optimizer settings are those chosen for the
 # ViT arm in the E1 grid.
 name: "abl-{model.name}-finetune"
 defaults:
