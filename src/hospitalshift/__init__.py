@@ -1,1 +1,1 @@
-"""Tumor-patch classification under hospital-to-hospital distribution shift."""
+"""Tumor-patch classification across hospitals with distribution shift."""

@@ -1,3 +1,5 @@
+## Hospital stain profiles
+
 | hospital | hematoxylin mean | eosin mean | hematoxylin spread | eosin spread |
 |---|---|---|---|---|
 | hospital 0 (train) | 0.0407 | 0.0098 | 0.0243 | 0.0069 |

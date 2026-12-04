@@ -1,4 +1,4 @@
-# Data
+# Dataset and preparation
 
 The dataset itself is not stored in this repository (it is 10.7 GB). The scripts
 here download, verify and prepare it.

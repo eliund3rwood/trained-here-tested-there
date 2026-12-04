@@ -1,4 +1,4 @@
-"""Build every results table from the stored run summaries.
+"""Generate results tables from the stored experiment summaries.
 
 Reads results/runs/*/summary.json and writes CSV and Markdown tables to
 results/tables/. Nothing is typed in by hand: a table row exists only if the
